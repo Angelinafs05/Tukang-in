@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#004ac6" />
+  <title>Masuk — Tukang-In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400..700,0..1,0&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./assets/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="./assets/css/mobile-app.css" />
+</head>
+<body class="mobile-shell-body text-on-surface antialiased">
+  <div class="mobile-frame overflow-x-hidden">
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="hidden mobile-toast"></div>
+
+    <!-- Top Brand Hero Header -->
+    <header class="relative bg-primary text-on-primary pt-safe overflow-hidden rounded-b-[2rem] shadow-md">
+      <!-- Subtle Decorative Circles -->
+      <div class="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-primary-container/50 blur-sm pointer-events-none"></div>
+      <div class="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-secondary-fixed/20 blur-md pointer-events-none"></div>
+
+      <div class="relative z-10 px-gutter pt-7 pb-7 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-11 h-11 rounded-2xl bg-surface-container-lowest text-primary flex items-center justify-center shadow-md">
+              <span class="material-symbols-outlined icon-filled text-[26px]">handyman</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline-md text-headline-md font-extrabold tracking-tight leading-none">Tukang-In</span>
+              <span class="font-label-sm text-label-sm text-primary-fixed mt-0.5">Mobile Service Ecosystem</span>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-on-primary/15 backdrop-blur-sm font-label-sm text-label-sm text-on-primary">
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed animate-pulse"></span>
+            Malang Raya
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-1 pt-1">
+          <h1 class="font-headline-lg-mobile text-headline-lg-mobile font-extrabold leading-tight">
+            Selamat Datang Kembali
+          </h1>
+          <p class="font-body-sm text-body-sm text-on-primary-container/90">
+            Pilih peran akun Anda untuk masuk ke sistem operasional <strong class="font-semibold text-on-primary">Tukang-In</strong>.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col px-gutter py-5 gap-5 pb-10">
+      <!-- Active Session Shortcut (shown if already logged in) -->
+      <div id="activeSessionBanner" class="hidden bg-secondary-container/60 border border-secondary/20 rounded-xl p-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label-md text-label-md shrink-0" id="sessionInitials">RP</div>
+          <div class="min-w-0">
+            <p class="font-label-md text-label-md text-on-secondary-fixed truncate" id="sessionName">Raka Pratama</p>
+            <p class="font-body-sm text-body-sm text-on-secondary-fixed-variant truncate" id="sessionRoleLabel">Sesi aktif: Admin</p>
+          </div>
+        </div>
+        <a id="continueSessionBtn" href="./admin/dashboard.html" class="px-3 py-2 rounded-lg bg-secondary text-on-secondary font-label-sm text-label-sm shrink-0 hover:opacity-95 transition-opacity">
+          Lanjut →
+        </a>
+      </div>
+
+      <!-- Actor / Role Selector -->
+      <section class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <label class="font-label-lg text-label-lg text-on-surface">Masuk Sebagai</label>
+          <span id="roleBadgeChip" class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
+            Operations Center
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2" role="tablist" aria-label="Pilih Aktor Tukang-In">
+          <!-- Admin Role -->
+          <button type="button" data-role="admin" class="role-tab flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border-2 border-primary bg-primary-fixed/50 text-primary shadow-sm transition-all min-h-[78px]">
+            <span class="material-symbols-outlined icon-filled text-[24px]">admin_panel_settings</span>
+            <span class="font-label-md text-label-md font-bold">Admin</span>
+            <span class="text-[10px] font-semibold opacity-80 leading-none">Dispatcher</span>
+          </button>
+
+          <!-- Tukang Role -->
+          <button type="button" data-role="tukang" class="role-tab flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border-2 border-transparent bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-all min-h-[78px]">
+            <span class="material-symbols-outlined text-[24px]">handyman</span>
+            <span class="font-label-md text-label-md font-bold">Tukang</span>
+            <span class="text-[10px] font-semibold opacity-80 leading-none">Mitra Jasa</span>
+          </button>
+
+          <!-- Customer Role -->
+          <button type="button" data-role="customer" class="role-tab flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border-2 border-transparent bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-all min-h-[78px]">
+            <span class="material-symbols-outlined text-[24px]">person</span>
+            <span class="font-label-md text-label-md font-bold">Customer</span>
+            <span class="text-[10px] font-semibold opacity-80 leading-none">Pelanggan</span>
+          </button>
+        </div>
+
+        <!-- Role Context Description -->
+        <div id="roleHintBox" class="bg-surface-container-low rounded-xl px-3 py-2.5 flex items-start gap-2 text-on-surface-variant">
+          <span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5" id="roleHintIcon">info</span>
+          <p class="font-body-sm text-body-sm leading-snug" id="roleHintText">
+            Kelola dispatch order, pantau peta live, dan atur mitra tukang.
+          </p>
+        </div>
+      </section>
+
+      <!-- Login Form Card -->
+      <section class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-outline-variant/40 flex flex-col gap-4">
+        <form id="loginForm" class="flex flex-col gap-3.5" novalidate>
+          <!-- Identifier Field -->
+          <div class="flex flex-col gap-1.5">
+            <label for="identifierInput" class="font-label-md text-label-md text-on-surface">
+              Email atau Nomor HP
+            </label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-outline text-[20px] absolute left-3.5 pointer-events-none">mail</span>
+              <input
+                id="identifierInput"
+                name="identifier"
+                type="text"
+                autocomplete="username"
+                required
+                placeholder="admin@tukangin.id atau 0812..."
+                class="w-full min-h-[46px] pl-11 pr-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Password Field -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label for="passwordInput" class="font-label-md text-label-md text-on-surface">
+                Kata Sandi
+              </label>
+              <button type="button" id="forgotPasswordBtn" class="font-label-sm text-label-sm text-primary hover:underline">
+                Lupa sandi?
+              </button>
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-outline text-[20px] absolute left-3.5 pointer-events-none">lock</span>
+              <input
+                id="passwordInput"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                placeholder="Masukkan kata sandi"
+                class="w-full min-h-[46px] pl-11 pr-11 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+              />
+              <button type="button" id="togglePasswordBtn" aria-label="Tampilkan kata sandi" class="absolute right-2 w-9 h-9 rounded-lg flex items-center justify-center text-outline hover:text-on-surface transition-colors">
+                <span class="material-symbols-outlined text-[20px]" id="togglePasswordIcon">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Remember Me -->
+          <label class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
+            <input id="rememberCheck" type="checkbox" checked class="w-4 h-4 rounded accent-primary cursor-pointer" />
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Ingat sesi saya di perangkat ini</span>
+          </label>
+
+          <!-- Inline Error Alert -->
+          <div id="loginErrorBox" class="hidden rounded-xl bg-error-container text-on-error-container px-3 py-2.5 flex items-start gap-2">
+            <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">error</span>
+            <span id="loginErrorText" class="font-body-sm text-body-sm font-medium"></span>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            id="loginSubmitBtn"
+            class="w-full min-h-[48px] mt-1 py-3 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.99]"
+          >
+            <span class="material-symbols-outlined text-[20px]" id="loginSubmitIcon">login</span>
+            <span id="loginSubmitLabel">Masuk sebagai Admin</span>
+          </button>
+        </form>
+
+        <!-- Register Footer (dynamic per role) -->
+        <div id="registerPrompt" class="pt-3 border-t border-outline-variant/40 text-center">
+          <p id="adminOnlyNote" class="font-body-sm text-body-sm text-on-surface-variant flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
+            Akses Admin dikelola oleh Operations Lead Tukang-In.
+          </p>
+          <p id="publicRegisterNote" class="hidden font-body-sm text-body-sm text-on-surface-variant">
+            Belum punya akun Tukang-In?
+            <button type="button" id="openRegisterBtn" class="font-label-md text-label-md text-primary font-bold hover:underline ml-1">
+              Daftar Sekarang
+            </button>
+          </p>
+        </div>
+      </section>
+
+      <footer class="text-center pt-1">
+        <p class="font-body-sm text-body-sm text-outline">
+          © 2026 <strong class="text-on-surface-variant font-semibold">Tukang-In</strong> • v1.0 Mobile Platform
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Register Bottom Sheet Modal -->
+  <div id="registerModal" class="hidden mobile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle">
+    <div class="mobile-bottom-sheet p-5 pb-safe flex flex-col gap-4 max-h-[90dvh] overflow-y-auto">
+      <div class="w-10 h-1.5 bg-outline-variant rounded-full mx-auto -mt-1 shrink-0"></div>
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h2 id="registerModalTitle" class="font-headline-sm text-headline-sm text-on-surface">Daftar Akun Tukang-In</h2>
+          <p id="registerModalSub" class="font-body-sm text-body-sm text-on-surface-variant">Buat akun baru sebagai Customer atau Mitra Tukang</p>
+        </div>
+        <button type="button" id="closeRegisterModal" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant shrink-0">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <form id="registerForm" class="flex flex-col gap-3">
+        <div class="grid grid-cols-2 gap-2">
+          <label class="cursor-pointer">
+            <input type="radio" name="regRole" value="customer" checked class="peer sr-only" />
+            <div class="py-2.5 px-3 rounded-xl border-2 border-outline-variant/60 peer-checked:border-tertiary peer-checked:bg-tertiary-fixed/50 text-center font-label-md text-label-md text-on-surface transition-all">
+              Customer
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="regRole" value="tukang" class="peer sr-only" />
+            <div class="py-2.5 px-3 rounded-xl border-2 border-outline-variant/60 peer-checked:border-secondary peer-checked:bg-secondary-container/50 text-center font-label-md text-label-md text-on-surface transition-all">
+              Mitra Tukang
+            </div>
+          </label>
+        </div>
+
+        <!-- Identitas Dasar -->
+        <div class="flex flex-col gap-2.5">
+          <input id="regName" type="text" required placeholder="Nama Lengkap" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md focus:outline-none focus:border-primary" />
+          <input id="regEmail" type="email" required placeholder="Email aktif (cth: nama@mail.com)" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md focus:outline-none focus:border-primary" />
+          <input id="regPhone" type="tel" required placeholder="Nomor WhatsApp (cth: 0812xxxx)" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md focus:outline-none focus:border-primary" />
+          <input id="regPassword" type="password" required minlength="6" placeholder="Kata sandi (minimal 6 karakter)" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md focus:outline-none focus:border-primary" />
+        </div>
+
+        <!-- PROFIL DETAIL KHUSUS MITRA TUKANG -->
+        <div id="tukangRegisterFields" class="hidden flex flex-col gap-3.5 pt-2 border-t border-outline-variant/50">
+          <div class="flex items-center gap-2 bg-secondary-container/40 text-on-secondary-container px-3 py-2 rounded-xl">
+            <span class="material-symbols-outlined text-[18px] text-secondary shrink-0">engineering</span>
+            <p class="font-body-sm text-body-sm leading-snug">Lengkapi detail keahlian &amp; alat agar Admin dan sistem bisa mencocokkan order yang paling tepat untuk Anda.</p>
+          </div>
+
+          <!-- 1. Keahlian Spesifik -->
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-md text-label-md text-on-surface flex items-center justify-between">
+              <span>Keahlian Spesifik <span class="text-error">*</span></span>
+              <span class="font-body-sm text-[11px] text-on-surface-variant">Pilih minimal 1</span>
+            </label>
+            <div id="regSkillChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 2. Area Layanan -->
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-md text-label-md text-on-surface flex items-center justify-between">
+              <span>Area Layanan Malang Raya <span class="text-error">*</span></span>
+              <span class="font-body-sm text-[11px] text-on-surface-variant">Bisa pilih &gt;1</span>
+            </label>
+            <div id="regAreaChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 3. Tarif Dasar & Kendaraan -->
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-1">
+              <label for="regBaseRate" class="font-label-sm text-label-sm text-on-surface-variant">Tarif Dasar / Order (Rp)</label>
+              <input id="regBaseRate" type="number" min="15000" step="5000" value="35000" placeholder="35000" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md font-semibold focus:outline-none focus:border-secondary" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="regVehicle" class="font-label-sm text-label-sm text-on-surface-variant">Kendaraan &amp; Plat</label>
+              <input id="regVehicle" type="text" placeholder="Honda Beat • N 1234 AB" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-sm focus:outline-none focus:border-secondary" />
+            </div>
+          </div>
+
+          <!-- 4. Opsi Bongkar / Pindah -->
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-surface-container-low border border-outline-variant/60 cursor-pointer">
+            <input id="regSupportsMoving" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-secondary shrink-0" />
+            <div class="flex flex-col">
+              <span class="font-label-md text-label-md text-on-surface">Bersedia Layanan Bongkar &amp; Pindahan</span>
+              <span class="font-body-sm text-[11px] text-on-surface-variant leading-snug">Centang jika siap membantu bongkar furnitur lama, angkut barang, atau pindahan kamar kos.</span>
+            </div>
+          </label>
+
+          <!-- 5. Peralatan yang Dimiliki -->
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-md text-label-md text-on-surface">Peralatan yang Dimiliki</label>
+            <div id="regToolChips" class="flex flex-wrap gap-1.5"></div>
+            <input id="regCustomTools" type="text" placeholder="Alat tambahan lain (opsional, cth: Gergaji kayu, Waterpass)" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-sm focus:outline-none focus:border-secondary mt-0.5" />
+          </div>
+        </div>
+
+        <div id="registerErrorBox" class="hidden rounded-xl bg-error-container text-on-error-container px-3 py-2 text-body-sm"></div>
+
+        <button type="submit" id="registerSubmitBtn" class="w-full min-h-[46px] py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow transition-colors shrink-0">
+          Buat Akun &amp; Masuk
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Forgot Password Bottom Sheet Modal -->
+  <div id="forgotModal" class="hidden mobile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle">
+    <div class="mobile-bottom-sheet p-5 pb-safe flex flex-col gap-4">
+      <div class="w-10 h-1.5 bg-outline-variant rounded-full mx-auto -mt-1"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="forgotModalTitle" class="font-headline-sm text-headline-sm text-on-surface">Reset Kata Sandi</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Kami akan mengirim tautan reset ke email Anda</p>
+        </div>
+        <button type="button" id="closeForgotModal" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form id="forgotForm" class="flex flex-col gap-3">
+        <input id="forgotEmail" type="email" required placeholder="Masukkan email terdaftar" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md focus:outline-none focus:border-primary" />
+        <button type="submit" class="w-full min-h-[46px] py-2.5 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg">
+          Kirim Tautan Reset
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="./assets/js/admin-data.js?v=8"></script>
+  <script src="./assets/js/auth.js?v=8"></script>
+  <script>
+    (function () {
+      const Auth = window.TukangInAuth;
+      const Store = window.TukangInAdminStore;
+      let selectedRole = "admin";
+
+      const roleTabs = document.querySelectorAll(".role-tab");
+      const roleBadgeChip = document.getElementById("roleBadgeChip");
+      const roleHintText = document.getElementById("roleHintText");
+      const roleHintIcon = document.getElementById("roleHintIcon");
+      const identifierInput = document.getElementById("identifierInput");
+      const passwordInput = document.getElementById("passwordInput");
+      const rememberCheck = document.getElementById("rememberCheck");
+      const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+      const loginSubmitLabel = document.getElementById("loginSubmitLabel");
+      const loginErrorBox = document.getElementById("loginErrorBox");
+      const loginErrorText = document.getElementById("loginErrorText");
+      const adminOnlyNote = document.getElementById("adminOnlyNote");
+      const publicRegisterNote = document.getElementById("publicRegisterNote");
+
+      const ROLE_STYLES = {
+        admin: {
+          activeClasses: ["border-primary", "bg-primary-fixed/50", "text-primary", "shadow-sm"],
+          chipClasses: "px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm",
+          btnClasses: "w-full min-h-[48px] mt-1 py-3 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.99]",
+          iconColor: "text-primary",
+          placeholder: "admin@tukangin.id atau 0812..."
+        },
+        tukang: {
+          activeClasses: ["border-secondary", "bg-secondary-container/40", "text-secondary", "shadow-sm"],
+          chipClasses: "px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm",
+          btnClasses: "w-full min-h-[48px] mt-1 py-3 px-4 rounded-xl bg-secondary hover:opacity-95 text-on-secondary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.99]",
+          iconColor: "text-secondary",
+          placeholder: "joko@tukangin.id atau 0821..."
+        },
+        customer: {
+          activeClasses: ["border-tertiary", "bg-tertiary-fixed/50", "text-tertiary", "shadow-sm"],
+          chipClasses: "px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm",
+          btnClasses: "w-full min-h-[48px] mt-1 py-3 px-4 rounded-xl bg-tertiary hover:bg-tertiary-container text-on-tertiary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.99]",
+          iconColor: "text-tertiary",
+          placeholder: "nadia@tukangin.id atau 0857..."
+        }
+      };
+
+      const INACTIVE_CLASSES = ["border-transparent", "bg-surface-container-low", "text-on-surface-variant", "hover:bg-surface-container-high"];
+
+      function showToast(msg, type) {
+        const container = document.getElementById("toastContainer");
+        const bg = type === "error"
+          ? "bg-error text-on-error"
+          : "bg-inverse-surface text-inverse-on-surface";
+        container.className = "mobile-toast";
+        container.innerHTML =
+          '<div class="' + bg + ' px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 font-label-md text-label-md">' +
+          '<span class="material-symbols-outlined text-[18px]">' + (type === "error" ? "error" : "check_circle") + '</span>' +
+          '<span>' + msg + '</span></div>';
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          container.classList.add("hidden");
+        }, 3000);
+      }
+
+      function selectRole(role) {
+        selectedRole = role;
+        const cfg = Auth.ROLE_CONFIG[role];
+        const style = ROLE_STYLES[role];
+
+        roleTabs.forEach((btn) => {
+          const isMatch = btn.dataset.role === role;
+          const icon = btn.querySelector(".material-symbols-outlined");
+          btn.className = "role-tab flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border-2 transition-all min-h-[78px]";
+          if (isMatch) {
+            btn.classList.add(...style.activeClasses);
+            if (icon) icon.classList.add("icon-filled");
+          } else {
+            btn.classList.add(...INACTIVE_CLASSES);
+            if (icon) icon.classList.remove("icon-filled");
+          }
+        });
+
+        roleBadgeChip.className = style.chipClasses;
+        roleBadgeChip.textContent = cfg.badge;
+        roleHintText.textContent = cfg.description;
+        roleHintIcon.className = "material-symbols-outlined text-[18px] shrink-0 mt-0.5 " + style.iconColor;
+        identifierInput.placeholder = style.placeholder;
+        loginSubmitBtn.className = style.btnClasses;
+        loginSubmitLabel.textContent = "Masuk sebagai " + cfg.label;
+        loginErrorBox.classList.add("hidden");
+
+        // Otomatis isi email & kata sandi sesuai aktor yang dipilih
+        const defaultUser = Auth.DEFAULT_USERS.find((u) => u.role === role);
+        if (defaultUser) {
+          identifierInput.value = defaultUser.email;
+          passwordInput.value = defaultUser.password;
+        }
+
+        if (role === "admin") {
+          adminOnlyNote.classList.remove("hidden");
+          publicRegisterNote.classList.add("hidden");
+        } else {
+          adminOnlyNote.classList.add("hidden");
+          publicRegisterNote.classList.remove("hidden");
+        }
+      }
+
+      // Check existing session
+      const existingSession = Auth.getSession();
+      if (existingSession && Auth.ROLE_CONFIG[existingSession.role]) {
+        const banner = document.getElementById("activeSessionBanner");
+        document.getElementById("sessionInitials").textContent = existingSession.avatarInitials || "TI";
+        document.getElementById("sessionName").textContent = existingSession.name;
+        document.getElementById("sessionRoleLabel").textContent = "Sesi aktif: " + Auth.ROLE_CONFIG[existingSession.role].label;
+        document.getElementById("continueSessionBtn").href = "./" + Auth.ROLE_CONFIG[existingSession.role].dashboardPath + "?v=" + Date.now();
+        banner.classList.remove("hidden");
+      }
+
+      roleTabs.forEach((btn) => {
+        btn.addEventListener("click", () => selectRole(btn.dataset.role));
+      });
+
+      // Toggle Password Visibility
+      document.getElementById("togglePasswordBtn").addEventListener("click", () => {
+        const isPass = passwordInput.type === "password";
+        passwordInput.type = isPass ? "text" : "password";
+        document.getElementById("togglePasswordIcon").textContent = isPass ? "visibility_off" : "visibility";
+      });
+
+      // Login Form Submit
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        loginErrorBox.classList.add("hidden");
+
+        const identifier = identifierInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!identifier || !password) {
+          loginErrorText.textContent = "Harap isi email/nomor HP dan kata sandi.";
+          loginErrorBox.classList.remove("hidden");
+          return;
+        }
+
+        const result = Auth.login(identifier, password, selectedRole, rememberCheck.checked);
+        if (!result.ok) {
+          loginErrorText.textContent = result.message;
+          loginErrorBox.classList.remove("hidden");
+          return;
+        }
+
+        loginSubmitBtn.disabled = true;
+        loginSubmitLabel.textContent = "Memuat Dashboard...";
+        document.getElementById("loginSubmitIcon").textContent = "progress_activity";
+        document.getElementById("loginSubmitIcon").classList.add("animate-spin");
+
+        setTimeout(() => {
+          window.location.href = "./" + result.redirectPath + "?v=" + Date.now();
+        }, 450);
+      });
+
+      // Register Modal (with Detailed Tukang Onboarding)
+      const registerModal = document.getElementById("registerModal");
+      const tukangRegisterFields = document.getElementById("tukangRegisterFields");
+      const registerModalSub = document.getElementById("registerModalSub");
+      const registerSubmitBtn = document.getElementById("registerSubmitBtn");
+
+      function renderChipChecklist(containerId, items, nameAttr, accentClass) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = items
+          .map((item) => {
+            const val = typeof item === "string" ? item : item.label;
+            const iconHtml =
+              typeof item === "object" && item.icon
+                ? '<span class="material-symbols-outlined text-[14px]">' + item.icon + "</span>"
+                : "";
+            return (
+              '<label class="cursor-pointer">' +
+              '<input type="checkbox" name="' + nameAttr + '" value="' + val + '" class="peer sr-only" />' +
+              '<span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-outline-variant/70 bg-surface-container-low text-on-surface-variant font-label-sm text-[11px] ' +
+              accentClass +
+              ' transition-all select-none">' +
+              iconHtml +
+              "<span>" + val + "</span></span></label>"
+            );
+          })
+          .join("");
+      }
+
+      if (Store) {
+        renderChipChecklist("regSkillChips", Store.SKILL_OPTIONS, "regSkill", "peer-checked:border-secondary peer-checked:bg-secondary-container peer-checked:text-on-secondary-container peer-checked:font-bold");
+        renderChipChecklist("regAreaChips", Store.AREA_OPTIONS, "regArea", "peer-checked:border-primary peer-checked:bg-primary-fixed peer-checked:text-on-primary-fixed peer-checked:font-bold");
+        renderChipChecklist("regToolChips", Store.TOOL_OPTIONS, "regTool", "peer-checked:border-tertiary peer-checked:bg-tertiary-fixed peer-checked:text-on-tertiary-fixed peer-checked:font-bold");
+      }
+
+      function syncRegisterRoleUI() {
+        const checked = registerModal.querySelector('input[name="regRole"]:checked');
+        const isTukang = checked && checked.value === "tukang";
+        tukangRegisterFields.classList.toggle("hidden", !isTukang);
+        registerModalSub.textContent = isTukang
+          ? "Lengkapi profil keahlian, area, tarif & alat tukang"
+          : "Buat akun baru sebagai Customer atau Mitra Tukang";
+        registerSubmitBtn.textContent = isTukang ? "Daftar Mitra Tukang & Masuk" : "Buat Akun & Masuk";
+        registerSubmitBtn.className = isTukang
+          ? "w-full min-h-[46px] py-2.5 rounded-xl bg-secondary hover:opacity-95 text-on-secondary font-label-lg text-label-lg shadow transition-colors shrink-0"
+          : "w-full min-h-[46px] py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow transition-colors shrink-0";
+      }
+
+      registerModal.querySelectorAll('input[name="regRole"]').forEach((radio) => {
+        radio.addEventListener("change", syncRegisterRoleUI);
+      });
+
+      document.getElementById("openRegisterBtn").addEventListener("click", () => {
+        const targetRadio = registerModal.querySelector('input[name="regRole"][value="' + (selectedRole === "tukang" ? "tukang" : "customer") + '"]');
+        if (targetRadio) targetRadio.checked = true;
+        syncRegisterRoleUI();
+        registerModal.classList.remove("hidden");
+      });
+      document.getElementById("closeRegisterModal").addEventListener("click", () => registerModal.classList.add("hidden"));
+      registerModal.addEventListener("click", (e) => {
+        if (e.target === registerModal) registerModal.classList.add("hidden");
+      });
+
+      document.getElementById("registerForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById("registerErrorBox");
+        errBox.classList.add("hidden");
+
+        const regRole = registerModal.querySelector('input[name="regRole"]:checked').value;
+        let tukangProfile = null;
+        if (regRole === "tukang") {
+          const skills = Array.from(registerModal.querySelectorAll('input[name="regSkill"]:checked')).map((el) => el.value);
+          const serviceAreas = Array.from(registerModal.querySelectorAll('input[name="regArea"]:checked')).map((el) => el.value);
+          const checkedTools = Array.from(registerModal.querySelectorAll('input[name="regTool"]:checked')).map((el) => el.value);
+          const customTools = document.getElementById("regCustomTools").value.trim();
+          const allTools = checkedTools.concat(customTools ? [customTools] : []);
+          const supportsMoving = document.getElementById("regSupportsMoving").checked;
+          if (supportsMoving && !skills.includes("Angkut & Pindahan")) {
+            skills.push("Angkut & Pindahan");
+          }
+
+          tukangProfile = {
+            skills,
+            serviceAreas,
+            baseRate: Number(document.getElementById("regBaseRate").value) || 35000,
+            vehicle: document.getElementById("regVehicle").value.trim(),
+            supportsMoving,
+            equipment: allTools.join(", ")
+          };
+        }
+
+        const res = Auth.register({
+          name: document.getElementById("regName").value,
+          email: document.getElementById("regEmail").value,
+          phone: document.getElementById("regPhone").value,
+          password: document.getElementById("regPassword").value,
+          role: regRole,
+          tukangProfile
+        });
+
+        if (!res.ok) {
+          errBox.textContent = res.message;
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        showToast(
+          regRole === "tukang"
+            ? "Pendaftaran Mitra Tukang berhasil! Profil keahlian tercatat di Admin."
+            : "Akun berhasil dibuat! Mengalihkan...",
+          "success"
+        );
+        setTimeout(() => {
+          window.location.href = "./" + res.redirectPath + "?v=" + Date.now();
+        }, 550);
+      });
+
+      // Forgot Password Modal
+      const forgotModal = document.getElementById("forgotModal");
+      document.getElementById("forgotPasswordBtn").addEventListener("click", () => forgotModal.classList.remove("hidden"));
+      document.getElementById("closeForgotModal").addEventListener("click", () => forgotModal.classList.add("hidden"));
+      forgotModal.addEventListener("click", (e) => {
+        if (e.target === forgotModal) forgotModal.classList.add("hidden");
+      });
+      document.getElementById("forgotForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("forgotEmail").value.trim();
+        forgotModal.classList.add("hidden");
+        document.getElementById("forgotEmail").value = "";
+        showToast("Tautan reset sandi dikirim ke " + email, "success");
+      });
+
+      // Initialize default Admin role
+      selectRole("admin");
+    })();
+  </script>
+</body>
+</html>
+

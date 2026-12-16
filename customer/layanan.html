@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf8ff" />
+  <title>Semua Layanan — Tukang-In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../assets/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="../assets/css/mobile-app.css?v=14" />
+  <style>
+    @keyframes popupBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes popupSpringIn {
+      0% { opacity: 0; transform: scale(0.86) translateY(18px); }
+      65% { opacity: 1; transform: scale(1.02) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .popup-backdrop-anim {
+      animation: popupBackdropIn 0.18s ease-out forwards;
+    }
+    .popup-card-anim {
+      animation: popupSpringIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="mobile-shell-body font-body-md text-on-surface antialiased">
+  <div class="mobile-frame">
+    <!-- FIXED TOP HEADER -->
+    <header class="mobile-fixed-top bg-surface/90 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+      <div class="h-16 px-margin flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <a href="./dashboard.html" aria-label="Kembali ke Beranda" class="w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface active:scale-95 transition-all shrink-0">
+            <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+          </a>
+          <div class="flex flex-col min-w-0">
+            <h1 class="font-headline-sm text-headline-sm text-on-surface truncate leading-tight">Semua Layanan</h1>
+            <span class="font-label-sm text-label-sm text-on-surface-variant truncate">Tukang-In • Pasang, Bongkar &amp; Perbaikan</span>
+          </div>
+        </div>
+        <span id="catalogTotalBadge" class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold shrink-0">8 Layanan</span>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col w-full pt-16 pb-24 bg-surface">
+      <!-- Intro & Search -->
+      <section class="px-margin pt-3 pb-2 flex flex-col gap-3">
+        <div class="rounded-xl bg-gradient-to-br from-primary to-primary-container p-4 text-on-primary shadow-md relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+          <div class="relative z-10 flex items-start justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <span class="inline-flex items-center gap-1 self-start px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wider">
+                <span class="material-symbols-outlined text-[13px]">verified_user</span> Tukang Terverifikasi Malang
+              </span>
+              <h2 class="font-headline-sm text-headline-sm font-extrabold leading-snug">Pilih Jasa Sesuai Kebutuhanmu</h2>
+              <p class="font-body-sm text-body-sm text-on-primary-container/90 leading-snug">
+                <strong>Khusus jasa tenaga tukang</strong> (barang sudah Anda beli/siapkan sendiri). Mendukung upload foto panduan, jadwal fleksibel, dan garansi 48 jam.
+              </p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]">handyman</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px] absolute left-3.5 pointer-events-none">search</span>
+          <input id="serviceSearchInput" type="search" placeholder="Cari layanan (cth: rakit, bor, genteng, listrik, pindah)..." class="w-full h-11 pl-10 pr-4 rounded-xl bg-surface-container-lowest border border-outline-variant/60 text-body-md text-on-surface placeholder:text-outline shadow-sm focus:outline-none focus:border-primary" />
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-margin px-margin"></div>
+      </section>
+
+      <!-- Services Grid / List -->
+      <section class="px-margin pt-1 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span id="catalogResultLabel" class="font-label-sm text-label-sm text-on-surface-variant">Menampilkan semua layanan</span>
+          <span class="font-label-sm text-[11px] text-secondary font-bold flex items-center gap-0.5">
+            <span class="material-symbols-outlined text-[14px]">shield</span> Garansi 48 Jam
+          </span>
+        </div>
+
+        <div id="allServicesContainer" class="flex flex-col gap-2.5"></div>
+      </section>
+
+      <!-- Custom Help Banner (Pop-Up Trigger hanya di Tombol Biru Custom Order) -->
+      <section class="px-margin pt-5 pb-4">
+        <div id="customOrderBannerCard" class="rounded-xl bg-surface-container-low border border-outline-variant/50 shadow-sm p-4 flex items-center justify-between gap-3">
+          <div class="flex flex-col min-w-0">
+            <span class="font-label-md text-label-md text-on-surface font-bold">Kebutuhanmu belum ada di daftar?</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Pesan Bantuan Custom &amp; lampirkan foto barangmu.</span>
+          </div>
+          <button type="button" id="customOrderPopupBtn" class="shrink-0 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:scale-105 active:scale-95 transition-all cursor-pointer">
+            <span>Custom Order</span>
+            <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- FIXED BOTTOM QUICK BAR -->
+    <div class="mobile-fixed-bottom pb-safe bg-surface/95 backdrop-blur-xl border-t border-outline-variant/30 shadow-[0_-4px_16px_rgba(19,27,46,0.06)]">
+      <div class="px-margin py-3 flex items-center justify-between gap-3">
+        <a href="./dashboard.html" class="h-11 px-4 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md font-bold flex items-center justify-center gap-1.5 shrink-0">
+          <span class="material-symbols-outlined text-[18px]">home</span>
+          Beranda
+        </a>
+        <a href="./pesan.html?service=rakit" class="flex-1 h-11 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold shadow flex items-center justify-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[19px]">add_circle</span>
+          Buat Pesanan Cepat
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTERED SPRING POP-UP MODAL: PREVIEW & KONFIRMASI PESAN -->
+  <div id="servicePopupModal" class="hidden fixed inset-0 z-[70] bg-on-surface/50 backdrop-blur-sm flex items-center justify-center p-4 popup-backdrop-anim" role="dialog" aria-modal="true" aria-labelledby="popupSvcTitle">
+    <div id="servicePopupCard" class="w-full max-w-[390px] bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/40 overflow-hidden popup-card-anim">
+      <!-- Top Accent Header -->
+      <div class="bg-gradient-to-br from-primary to-primary-container p-4 text-on-primary relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/15 blur-xl pointer-events-none"></div>
+        <div class="relative z-10 flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="popupSvcIconBox" class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+              <span id="popupSvcIcon" class="material-symbols-outlined text-[26px]">table_restaurant</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span id="popupSvcCategory" class="text-[10px] font-bold uppercase tracking-wider bg-white/20 self-start px-2 py-0.5 rounded-full">Pasang &amp; Rakit</span>
+              <h2 id="popupSvcTitle" class="font-headline-sm text-headline-sm font-extrabold leading-tight mt-1 truncate">Rakit Meja &amp; Lemari</h2>
+            </div>
+          </div>
+          <button type="button" id="closeServicePopupBtn" aria-label="Tutup Pop-up" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-on-primary flex items-center justify-center transition-colors shrink-0">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 flex flex-col gap-3.5">
+        <p id="popupSvcDesc" class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed"></p>
+
+        <!-- Meta Info -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl bg-surface-container-low p-2.5 flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[18px] shrink-0">schedule</span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-[10px] text-on-surface-variant">Estimasi Kerja</span>
+              <span id="popupSvcEst" class="font-label-sm text-on-surface font-bold truncate">~35 Menit</span>
+            </div>
+          </div>
+          <div class="rounded-xl bg-surface-container-low p-2.5 flex items-center gap-2">
+            <span class="material-symbols-outlined text-secondary text-[18px] shrink-0">verified_user</span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-[10px] text-on-surface-variant">Perlindungan</span>
+              <span class="font-label-sm text-secondary font-bold truncate">Garansi 48 Jam</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-surface-container-low p-2.5 flex items-start gap-2">
+          <span class="material-symbols-outlined text-tertiary text-[17px] mt-0.5 shrink-0">build</span>
+          <div class="flex flex-col min-w-0">
+            <span class="text-[10px] text-on-surface-variant font-semibold">Peralatan Dibawa Tukang</span>
+            <span id="popupSvcTools" class="font-body-sm text-[12px] text-on-surface leading-snug">Obeng cordless, kunci L, palu karet</span>
+          </div>
+        </div>
+
+        <!-- Pilih Cepat Mode Pengerjaan -->
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label-sm text-label-sm text-on-surface font-bold">Pilih Mode Layanan:</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-pmode="pasang" class="popup-mode-btn py-2 px-1.5 rounded-xl border-2 border-primary bg-primary-fixed/50 text-primary font-label-sm text-[11px] font-bold transition-all">Pasang/Rakit</button>
+            <button type="button" data-pmode="bongkar" class="popup-mode-btn py-2 px-1.5 rounded-xl border-2 border-outline-variant/50 bg-surface-container-low text-on-surface-variant font-label-sm text-[11px] font-semibold transition-all">Bongkar</button>
+            <button type="button" data-pmode="bongkar_pindah" class="popup-mode-btn py-2 px-1.5 rounded-xl border-2 border-outline-variant/50 bg-surface-container-low text-on-surface-variant font-label-sm text-[11px] font-semibold transition-all">+Pindahan</button>
+          </div>
+        </div>
+
+        <!-- Estimasi Harga -->
+        <div class="rounded-xl bg-primary-fixed/35 border border-primary/15 px-3.5 py-2.5 flex items-center justify-between">
+          <div class="flex flex-col">
+            <span class="text-[10px] text-on-surface-variant uppercase font-bold">Estimasi Mulai</span>
+            <span id="popupSvcModeHint" class="text-[11px] text-secondary font-semibold">Mode Pasang / Rakit</span>
+          </div>
+          <span id="popupSvcPrice" class="font-headline-md text-primary font-extrabold">Rp35.000</span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-3 gap-2 pt-0.5">
+          <button type="button" id="cancelServicePopupBtn" class="h-11 rounded-xl bg-surface-container text-on-surface font-label-md font-bold hover:bg-surface-container-high active:scale-95 transition-all">
+            Tutup
+          </button>
+          <a id="confirmServicePopupBtn" href="./pesan.html?service=rakit" class="col-span-2 h-11 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg font-bold shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+            <span>Lanjut Pesan</span>
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/auth.js?v=15"></script>
+  <script src="../assets/js/admin-data.js?v=15"></script>
+  <script src="../assets/js/customer-services.js?v=15"></script>
+  <script>
+    (function () {
+      const Auth = window.TukangInAuth;
+      const Store = window.TukangInAdminStore;
+      const Catalog = window.TukangInServices;
+
+      const session = Auth.requireRole("customer", "../index.html");
+      if (!session) return;
+
+      let activeCategory = "all";
+      let searchQuery = "";
+      let popupService = null;
+      let popupMode = "pasang";
+
+      const MODE_PRICING = {
+        pasang: { label: "Mode Pasang / Rakit", delta: 0 },
+        bongkar: { label: "Mode Bongkar Saja (Hemat Rp5rb)", delta: -5000 },
+        bongkar_pindah: { label: "Mode Bongkar + Pindahan (+Rp25rb)", delta: 25000 }
+      };
+
+      const popupModal = document.getElementById("servicePopupModal");
+      const popupCard = document.getElementById("servicePopupCard");
+
+      function updatePopupModeUI() {
+        if (!popupService) return;
+        const m = MODE_PRICING[popupMode] || MODE_PRICING.pasang;
+        const estPrice = Math.max(15000, popupService.basePrice + m.delta);
+        document.getElementById("popupSvcPrice").textContent = Store.formatRupiah(estPrice);
+        document.getElementById("popupSvcModeHint").textContent = m.label;
+        document.getElementById("confirmServicePopupBtn").href =
+          "./pesan.html?service=" + encodeURIComponent(popupService.id) + "&mode=" + encodeURIComponent(popupMode);
+
+        document.querySelectorAll(".popup-mode-btn").forEach((btn) => {
+          const isAct = btn.dataset.pmode === popupMode;
+          btn.className = isAct
+            ? "popup-mode-btn py-2 px-1.5 rounded-xl border-2 border-primary bg-primary-fixed/50 text-primary font-label-sm text-[11px] font-bold shadow-sm transition-all"
+            : "popup-mode-btn py-2 px-1.5 rounded-xl border-2 border-outline-variant/50 bg-surface-container-low text-on-surface-variant font-label-sm text-[11px] font-semibold hover:bg-surface-container transition-all";
+        });
+      }
+
+      function openServicePopup(serviceId) {
+        const s = Catalog.getById(serviceId);
+        if (!s) return;
+        popupService = s;
+        popupMode = s.defaultMode || "pasang";
+
+        document.getElementById("popupSvcIcon").textContent = s.icon;
+        document.getElementById("popupSvcCategory").textContent = s.popular ? "Populer • " + s.categoryLabel : s.categoryLabel;
+        document.getElementById("popupSvcTitle").textContent = s.title;
+        document.getElementById("popupSvcDesc").textContent = s.fullDesc;
+        document.getElementById("popupSvcEst").textContent = s.estDuration;
+        document.getElementById("popupSvcTools").textContent = s.toolsNote;
+        updatePopupModeUI();
+
+        // Replay spring pop-up animation cleanly
+        popupCard.classList.remove("popup-card-anim");
+        void popupCard.offsetWidth;
+        popupCard.classList.add("popup-card-anim");
+        popupModal.classList.remove("hidden");
+      }
+
+      function closeServicePopup() {
+        popupModal.classList.add("hidden");
+      }
+
+      document.getElementById("closeServicePopupBtn").addEventListener("click", closeServicePopup);
+      document.getElementById("cancelServicePopupBtn").addEventListener("click", closeServicePopup);
+      popupModal.addEventListener("click", (e) => {
+        if (e.target === popupModal) closeServicePopup();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !popupModal.classList.contains("hidden")) closeServicePopup();
+      });
+      document.querySelectorAll(".popup-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          popupMode = btn.dataset.pmode;
+          updatePopupModeUI();
+        });
+      });
+
+      function renderCategories() {
+        const bar = document.getElementById("categoryFilterBar");
+        bar.innerHTML = Catalog.CATEGORIES.map((cat) => {
+          const isAct = cat.id === activeCategory;
+          const cls = isAct
+            ? "bg-primary text-on-primary shadow-sm font-bold"
+            : "bg-surface-container-lowest text-on-surface-variant border border-outline-variant/50 hover:bg-surface-container";
+          return (
+            '<button type="button" data-cat="' + cat.id + '" class="cat-pill px-3 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap transition-all ' + cls + '">' +
+            cat.label +
+            "</button>"
+          );
+        }).join("");
+
+        bar.querySelectorAll(".cat-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeCategory = btn.dataset.cat;
+            renderCategories();
+            renderServices();
+          });
+        });
+      }
+
+      function renderServices() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = Catalog.LIST.filter((s) => {
+          const matchCat = activeCategory === "all" || s.category === activeCategory;
+          const blob = (s.title + " " + s.shortDesc + " " + s.fullDesc + " " + s.categoryLabel + " " + s.toolsNote).toLowerCase();
+          const matchQ = !q || blob.includes(q);
+          return matchCat && matchQ;
+        });
+
+        document.getElementById("catalogTotalBadge").textContent = Catalog.LIST.length + " Layanan";
+        document.getElementById("catalogResultLabel").textContent =
+          filtered.length === Catalog.LIST.length
+            ? "Menampilkan semua " + filtered.length + " layanan"
+            : "Ditemukan " + filtered.length + " layanan sesuai filter";
+
+        const container = document.getElementById("allServicesContainer");
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="rounded-xl bg-surface-container-lowest p-6 text-center shadow-sm flex flex-col items-center gap-2">' +
+            '<span class="material-symbols-outlined text-[30px] text-outline">search_off</span>' +
+            '<p class="font-label-md text-on-surface">Layanan tidak ditemukan</p>' +
+            '<p class="font-body-sm text-on-surface-variant">Coba kata kunci lain atau pilih Custom Order di bawah.</p>' +
+            "</div>";
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map((s) => {
+            return (
+              '<div class="bg-surface-container-lowest rounded-xl p-3.5 shadow-sm border border-outline-variant/40">' +
+              '  <div class="flex items-start gap-3">' +
+              '    <div class="w-12 h-12 rounded-xl ' + s.iconBoxClass + ' flex items-center justify-center shrink-0 shadow-sm">' +
+              '      <span class="material-symbols-outlined text-[24px]">' + s.icon + "</span>" +
+              "    </div>" +
+              '    <div class="flex flex-col flex-1 min-w-0 gap-1">' +
+              '      <div class="flex items-center justify-between gap-2">' +
+              '        <h3 class="font-label-lg text-label-lg text-on-surface font-bold truncate">' + s.title + "</h3>" +
+              (s.popular
+                ? '<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-[10px] font-bold shrink-0">Populer</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-[10px] shrink-0">' + s.categoryLabel + "</span>") +
+              "      </div>" +
+              '      <p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">' + s.fullDesc + "</p>" +
+              '      <div class="flex items-center gap-2 text-[11px] text-outline pt-0.5 flex-wrap">' +
+              '        <span class="inline-flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">schedule</span>' + s.estDuration + "</span>" +
+              '        <span>•</span>' +
+              '        <span class="inline-flex items-center gap-0.5 truncate"><span class="material-symbols-outlined text-[13px]">build</span>' + s.toolsNote + "</span>" +
+              "      </div>" +
+              '      <div class="flex items-center justify-between pt-2 mt-1 border-t border-surface-container-low">' +
+              '        <div class="flex items-baseline gap-1">' +
+              '          <span class="text-[11px] text-on-surface-variant">Mulai</span>' +
+              '          <span class="font-headline-sm text-headline-sm ' + s.priceColorClass + ' font-extrabold">' + Store.formatRupiah(s.basePrice) + "</span>" +
+              "        </div>" +
+              '        <button type="button" data-open-service="' + s.id + '" class="pesan-popup-btn inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-bold shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:scale-105 active:scale-95 transition-all cursor-pointer">Pesan <span class="material-symbols-outlined text-[14px]">arrow_forward</span></button>' +
+              "      </div>" +
+              "    </div>" +
+              "  </div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        container.querySelectorAll(".pesan-popup-btn").forEach((btn) => {
+          btn.addEventListener("click", () => openServicePopup(btn.dataset.openService));
+        });
+      }
+
+      document.getElementById("serviceSearchInput").addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderServices();
+      });
+
+      const customBtn = document.getElementById("customOrderPopupBtn");
+      if (customBtn) {
+        customBtn.addEventListener("click", () => openServicePopup("custom"));
+      }
+
+      renderCategories();
+      renderServices();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Environment & secrets
+.env
+.env.local
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temp files
+*.log
+tmp/
+temp/

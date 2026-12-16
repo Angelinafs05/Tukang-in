@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="shell-type" content="mobile_tab" />
+  <meta name="theme-color" content="#faf8ff" />
+  <title>Beranda Customer — Tukang-In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../assets/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="../assets/css/mobile-app.css?v=15" />
+  <style>
+    @keyframes custPopupBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes custPopupSpringIn {
+      0% { opacity: 0; transform: scale(0.86) translateY(18px); }
+      65% { opacity: 1; transform: scale(1.02) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .cust-popup-backdrop-anim {
+      animation: custPopupBackdropIn 0.18s ease-out forwards;
+    }
+    .cust-popup-card-anim {
+      animation: custPopupSpringIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="mobile-shell-body font-body-md text-on-surface antialiased">
+  <div class="mobile-frame">
+    <!-- Toast -->
+    <div id="customerToast" class="hidden mobile-toast"></div>
+
+    <!-- FIXED TOP HEADER -->
+    <header class="mobile-fixed-top bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+      <div class="h-16 px-margin flex items-center justify-between gap-space-sm">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <!-- Tukang-In Logo Mark -->
+          <div class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm shrink-0">
+            <span class="material-symbols-outlined icon-filled text-[20px]">handyman</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-extrabold">Tukang-In</span>
+              <span class="text-outline-variant text-[10px]">•</span>
+              <span class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider">Lokasi Kos</span>
+            </div>
+            <button type="button" id="headerLocationBtn" class="flex items-center gap-0.5 text-left truncate group">
+              <span class="material-symbols-outlined text-primary text-[1rem] shrink-0">location_on</span>
+              <span id="headerLocationText" class="font-label-md text-label-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">Kos Melati, Malang (Kamar 204)</span>
+              <span class="material-symbols-outlined text-on-surface-variant text-[1rem] shrink-0">expand_more</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-space-xs shrink-0">
+          <button type="button" id="custNotifBtn" aria-label="Notifikasi" class="relative w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-[1.375rem]">notifications</span>
+            <span id="custNotifDot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span>
+          </button>
+          <button type="button" id="headerProfileAvatarBtn" aria-label="Profil Customer" class="w-9 h-9 rounded-full bg-primary-fixed text-primary font-label-md font-bold flex items-center justify-center ring-2 ring-primary/20 shadow-sm">
+            <span id="custHeaderInitials">NS</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface">
+
+      <!-- ==================== TAB 1: BERANDA ==================== -->
+      <div class="cust-tab-panel flex flex-col w-full pb-6" data-tab="beranda">
+        <!-- Interactive Sub-Header Unit -->
+        <section class="px-margin pt-space-sm pb-space-xs">
+          <div class="flex items-center justify-between gap-space-xs">
+            <button type="button" id="locationDrawerBtn" class="flex items-center gap-space-xs bg-surface-container-low hover:bg-surface-container py-1.5 px-3 rounded-full transition-all active:scale-95 group text-left min-w-0 max-w-[85%] shadow-sm">
+              <div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined icon-filled text-on-primary text-[0.875rem]">location_on</span>
+              </div>
+              <div class="flex flex-col min-w-0 leading-tight">
+                <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-bold">Lokasi Panggilan</span>
+                <span id="subLocationText" class="font-label-md text-label-md text-on-surface truncate group-hover:text-primary transition-colors">Kos Melati, Malang (Kamar 204)</span>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant text-[1.125rem] shrink-0 ml-0.5">keyboard_arrow_down</span>
+            </button>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" id="sosQuickBtn" aria-label="Bantuan Cepat Darurat" title="Panggilan Darurat Tukang" class="w-9 h-9 rounded-full bg-error-container text-on-error-container flex items-center justify-center hover:opacity-90 active:scale-90 transition-all shadow-sm">
+                <span class="material-symbols-outlined icon-filled text-[1.125rem]">bolt</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ACTIVE ORDER LIVE TRACKING CARD -->
+        <section class="px-margin pt-space-sm pb-space-xs">
+          <div id="activeOrderCardContainer"></div>
+        </section>
+
+        <!-- Banner Promo Mahasiswa Carousel Module -->
+        <section class="px-margin pt-space-sm">
+          <div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary via-primary-container to-surface-tint text-on-primary p-4 shadow-md">
+            <!-- Ambient decorative shapes -->
+            <div class="absolute -right-6 -bottom-8 w-36 h-36 bg-surface-container-highest/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute top-0 right-1/4 w-20 h-20 bg-secondary-fixed/20 rounded-full blur-xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 bg-surface-container-lowest/20 backdrop-blur-md px-2.5 py-0.5 rounded-full font-label-sm text-label-sm text-on-primary font-semibold">
+                  <span class="material-symbols-outlined text-[0.875rem]">verified_user</span>
+                  Khusus Malang &amp; Sekitarnya
+                </span>
+                <div class="flex items-center gap-1 bg-on-primary/15 px-2 py-0.5 rounded-full font-label-sm text-label-sm text-primary-fixed">
+                  <span class="material-symbols-outlined text-[0.75rem]">schedule</span>
+                  <span id="promoCountdown">Sisa 2 hari lagi</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                  <h2 class="font-headline-sm text-headline-sm text-on-primary font-bold leading-tight">
+                    Pindahan &amp; Rakit Hemat s.d <span class="text-secondary-fixed font-black">40%</span>
+                  </h2>
+                  <p class="font-body-sm text-body-sm text-primary-fixed-dim line-clamp-1 mt-0.5">
+                    Spesial anak kos baru. Rakit rak, kasur, &amp; angkut aman!
+                  </p>
+                </div>
+                <div class="w-16 h-16 rounded-xl bg-surface-container-lowest/15 backdrop-blur-sm p-2 shrink-0 flex flex-col items-center justify-center border border-on-primary/20">
+                  <span class="material-symbols-outlined icon-filled text-secondary-fixed text-[30px]">local_shipping</span>
+                  <span class="text-[9px] font-extrabold text-on-primary tracking-wide">-40%</span>
+                </div>
+              </div>
+
+              <!-- Voucher Code Clip -->
+              <div class="flex items-center justify-between bg-surface-container-lowest/15 backdrop-blur-md p-2 rounded-lg gap-2 mt-0.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="material-symbols-outlined text-secondary-fixed text-[1.125rem]">local_activity</span>
+                  <span class="font-label-md text-label-md text-on-primary tracking-widest font-extrabold truncate">MAHASISWABARU</span>
+                </div>
+                <button type="button" id="copyVoucherBtn" class="shrink-0 bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim font-label-sm text-label-sm px-3 py-1.5 rounded-md font-bold transition-transform active:scale-95 shadow-sm">
+                  Salin Kode
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Benefit Icon Pills (Default: 4 White Icon Boxes, Active: Expands Blue + Label + Pop-up) -->
+        <section class="px-margin pt-space-md pb-space-xs">
+          <div id="custBenefitChipBar" class="flex items-center justify-between gap-2 w-full">
+            <button type="button" data-tag="mahasiswa" aria-label="Harga Mahasiswa" class="cust-filter-chip h-11 min-w-[46px] flex-1 rounded-xl bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:scale-[1.03] hover:border-primary/50 hover:text-primary active:scale-95 flex items-center justify-center gap-1.5 px-3 transition-all duration-200">
+              <span class="material-symbols-outlined text-[20px] shrink-0">savings</span>
+              <span class="chip-label hidden font-label-md text-[12px] font-bold whitespace-nowrap">Harga Mahasiswa</span>
+            </button>
+            <button type="button" data-tag="cepat" aria-label="Bisa Datang <30 Menit" class="cust-filter-chip h-11 min-w-[46px] flex-1 rounded-xl bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:scale-[1.03] hover:border-primary/50 hover:text-primary active:scale-95 flex items-center justify-center gap-1.5 px-3 transition-all duration-200">
+              <span class="material-symbols-outlined text-[20px] shrink-0">schedule</span>
+              <span class="chip-label hidden font-label-md text-[12px] font-bold whitespace-nowrap">Bisa Datang &lt;30 Menit</span>
+            </button>
+            <button type="button" data-tag="bor" aria-label="Bawa Bor Sendiri" class="cust-filter-chip h-11 min-w-[46px] flex-1 rounded-xl bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:scale-[1.03] hover:border-primary/50 hover:text-primary active:scale-95 flex items-center justify-center gap-1.5 px-3 transition-all duration-200">
+              <span class="material-symbols-outlined text-[20px] shrink-0">handyman</span>
+              <span class="chip-label hidden font-label-md text-[12px] font-bold whitespace-nowrap">Bawa Bor Sendiri</span>
+            </button>
+            <button type="button" data-tag="garansi" aria-label="Garansi Rapi" class="cust-filter-chip h-11 min-w-[46px] flex-1 rounded-xl bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:scale-[1.03] hover:border-primary/50 hover:text-primary active:scale-95 flex items-center justify-center gap-1.5 px-3 transition-all duration-200">
+              <span class="material-symbols-outlined text-[20px] shrink-0">verified</span>
+              <span class="chip-label hidden font-label-md text-[12px] font-bold whitespace-nowrap">Garansi Rapi</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Grid Layanan Utama (4 Cards) -->
+        <section class="px-margin pt-space-sm">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Layanan Pasang &amp; Bongkar</h3>
+            <button type="button" id="viewAllServicesBtn" class="font-label-sm text-label-sm text-primary font-bold hover:underline">Lihat Semua</button>
+          </div>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mb-2.5">Khusus <strong>jasa tenaga &amp; alat tukang</strong> untuk merakit, membongkar, atau memperbaiki barang yang sudah Anda beli/miliki.</p>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Service 1: Rakit Furnitur -->
+            <button type="button" data-service-id="rakit" class="service-card text-left relative bg-surface-container-lowest rounded-xl p-3 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group cursor-pointer active:scale-[0.98]">
+              <div class="absolute top-2 right-2">
+                <span class="bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold flex items-center gap-0.5 shadow-sm">
+                  <span class="material-symbols-outlined icon-filled text-[0.75rem]">star</span>
+                  Populer
+                </span>
+              </div>
+              <div class="flex flex-col gap-2">
+                <div class="w-11 h-11 rounded-lg bg-surface-container-high text-primary flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-[1.5rem]">table_restaurant</span>
+                </div>
+                <div>
+                  <h4 class="font-label-lg text-label-lg text-on-surface font-bold leading-snug">Rakit Meja &amp; Lemari</h4>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-0.5">Pasang &amp; bongkar meja belajar, lemari, rak knock-down</p>
+                </div>
+              </div>
+              <div class="mt-3 pt-2 flex items-center justify-between border-t border-surface-container-low w-full">
+                <span class="font-label-sm text-label-sm text-primary font-bold">Mulai 35rb</span>
+                <span class="material-symbols-outlined text-primary text-[1rem] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+              </div>
+            </button>
+
+            <!-- Service 2: Angkut & Pindahan -->
+            <button type="button" data-service-id="angkut" class="service-card text-left bg-surface-container-lowest rounded-xl p-3 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group cursor-pointer active:scale-[0.98]">
+              <div class="flex flex-col gap-2">
+                <div class="w-11 h-11 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-[1.5rem]">local_shipping</span>
+                </div>
+                <div>
+                  <h4 class="font-label-lg text-label-lg text-on-surface font-bold leading-snug">Angkut &amp; Pindahan</h4>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-0.5">Angkat kasur springbed, kardus &amp; koper kos</p>
+                </div>
+              </div>
+              <div class="mt-3 pt-2 flex items-center justify-between border-t border-surface-container-low w-full">
+                <span class="font-label-sm text-label-sm text-secondary font-bold">Mulai 45rb</span>
+                <span class="material-symbols-outlined text-secondary text-[1rem] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+              </div>
+            </button>
+
+            <!-- Service 3: Pasang Rak / Bor -->
+            <button type="button" data-service-id="bor" class="service-card text-left bg-surface-container-lowest rounded-xl p-3 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group cursor-pointer active:scale-[0.98]">
+              <div class="flex flex-col gap-2">
+                <div class="w-11 h-11 rounded-lg bg-surface-container-high text-primary flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-[1.5rem]">carpenter</span>
+                </div>
+                <div>
+                  <h4 class="font-label-lg text-label-lg text-on-surface font-bold leading-snug">Bor Dinding &amp; Rak</h4>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-0.5">Pasang ambalan, cermin, colokan kabel rapi</p>
+                </div>
+              </div>
+              <div class="mt-3 pt-2 flex items-center justify-between border-t border-surface-container-low w-full">
+                <span class="font-label-sm text-label-sm text-primary font-bold">Mulai 25rb</span>
+                <span class="material-symbols-outlined text-primary text-[1rem] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+              </div>
+            </button>
+
+            <!-- Service 4: Bantuan Lainnya -->
+            <button type="button" data-service-id="custom" class="service-card text-left bg-surface-container-lowest rounded-xl p-3 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group cursor-pointer active:scale-[0.98]">
+              <div class="flex flex-col gap-2">
+                <div class="w-11 h-11 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-[1.5rem]">tune</span>
+                </div>
+                <div>
+                  <h4 class="font-label-lg text-label-lg text-on-surface font-bold leading-snug">Bantuan Lainnya</h4>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-0.5">Ganti lampu plafon, keran bocor, kuras bak</p>
+                </div>
+              </div>
+              <div class="mt-3 pt-2 flex items-center justify-between border-t border-surface-container-low w-full">
+                <span class="font-label-sm text-label-sm text-on-surface font-bold">Custom Order</span>
+                <span class="material-symbols-outlined text-on-surface text-[1rem] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Interactive Cost Splitter Mini Widget (Roommate feature) -->
+        <section class="px-margin pt-space-md">
+          <div class="bg-surface-container-low rounded-xl p-3.5 flex items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[1.25rem]">group</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-label-sm text-label-sm text-secondary font-bold uppercase tracking-wider">Patungan Mahasiswa</span>
+                <p class="font-label-md text-label-md text-on-surface font-semibold truncate">Pindahan bareng temen sekos? Bagi tagihan langsung!</p>
+              </div>
+            </div>
+            <button type="button" id="openSplitterBtn" class="shrink-0 bg-surface-container-lowest text-primary hover:bg-surface-container-high px-3 py-1.5 rounded-md font-label-sm text-label-sm font-bold transition-all shadow-sm active:scale-95">
+              Hitung
+            </button>
+          </div>
+        </section>
+
+        <!-- Banner Keamanan & Jaminan Trust Section -->
+        <section class="px-margin pt-space-lg">
+          <div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-surface-container-low flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined icon-filled text-[1.75rem]">verified_user</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <h4 class="font-headline-sm text-headline-sm text-on-surface font-bold">Garansi Aman &amp; Drop-Off Terlindungi</h4>
+                <p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">Khawatir barang dititip saat kuliah? Gunakan opsi penitipan aman, asuransi barang &amp; bukti foto kerja.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-surface-container-low">
+              <div class="flex items-start gap-2 bg-surface-container-low/60 p-2.5 rounded-lg">
+                <span class="material-symbols-outlined text-secondary text-[1.125rem] shrink-0 mt-0.5">badge</span>
+                <div class="min-w-0">
+                  <span class="font-label-sm text-label-sm font-bold text-on-surface block">KTP &amp; SKCK Valid</span>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant leading-tight block">Tukang terverifikasi resmi &amp; foto bukti sebelum-sesudah</span>
+                </div>
+              </div>
+              <div class="flex items-start gap-2 bg-surface-container-low/60 p-2.5 rounded-lg">
+                <span class="material-symbols-outlined text-primary text-[1.125rem] shrink-0 mt-0.5">inventory_2</span>
+                <div class="min-w-0">
+                  <span class="font-label-sm text-label-sm font-bold text-on-surface block">Titip &amp; Jemput Aman</span>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant leading-tight block">Opsi drop-off pos kos atau jemput-simpan sementara</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-on-surface-variant pt-1">
+              <span class="font-label-sm text-label-sm flex items-center gap-1 text-secondary font-bold">
+                <span class="material-symbols-outlined text-[0.875rem]">shield</span>
+                Asuransi s.d Rp1,5 Jt + Garansi 48 Jam
+              </span>
+              <button type="button" id="openTermsBtn" class="font-label-sm text-label-sm text-primary font-bold hover:underline shrink-0">S&amp;K Berlaku</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== TAB 2: PESANAN ==================== -->
+      <div class="cust-tab-panel hidden flex flex-col w-full" data-tab="pesanan">
+        <!-- Top Segment & Filters Bar -->
+        <div class="px-margin pt-space-sm pb-space-sm bg-surface">
+          <!-- Header Sub-bar with title info & search trigger -->
+          <div class="flex items-center justify-between mb-space-sm gap-2">
+            <div class="flex items-center gap-space-xs min-w-0">
+              <span class="text-headline-md font-headline-md text-on-surface tracking-tight truncate">Pesanan Saya</span>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-label-sm font-label-sm shrink-0">Akun Mahasiswa</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="pesananSearchTrigger" aria-label="Cari Pesanan" class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-95 transition-all">
+                <span class="material-symbols-outlined text-[19px]">search</span>
+              </button>
+              <button type="button" id="pesananFilterTrigger" aria-label="Filter Status" class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-95 transition-all">
+                <span class="material-symbols-outlined text-[19px]">tune</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Toggleable Search Bar -->
+          <div id="pesananSearchBarWrap" class="hidden mb-space-sm relative flex items-center">
+            <span class="material-symbols-outlined text-outline text-[19px] absolute left-3">search</span>
+            <input id="pesananSearchInput" type="search" placeholder="Cari kode #TI-, layanan, atau nama tukang..." class="w-full h-10 pl-9 pr-3 rounded-xl bg-surface-container-low border border-outline-variant/50 text-body-sm focus:outline-none focus:border-primary" />
+          </div>
+
+          <!-- Segmented Tab Bar Switcher -->
+          <div class="p-1 rounded-xl bg-surface-container flex items-center shadow-inner">
+            <button type="button" id="tabOrderActive" class="flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all bg-primary-container text-on-primary shadow-sm font-label-lg text-label-lg">
+              <span>Berlangsung</span>
+              <span id="pesananActiveCount" class="w-5 h-5 rounded-full bg-surface-container-lowest text-primary text-label-sm font-label-sm flex items-center justify-center font-bold">1</span>
+            </button>
+            <button type="button" id="tabOrderHistory" class="flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg">
+              <span>Riwayat</span>
+              <span id="pesananHistoryCount" class="text-label-sm font-label-sm opacity-80">(3)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CONTENT CONTAINER -->
+        <div class="px-margin pb-space-lg flex flex-col gap-space-md">
+          <!-- SUB-TAB 1: BERLANGSUNG (ACTIVE ORDERS) -->
+          <div id="sectionOrderActive" class="flex flex-col gap-space-md">
+            <div id="pesananActiveList" class="flex flex-col gap-space-md"></div>
+
+            <!-- Emergency / Dispatch Support Callout Card -->
+            <div class="rounded-xl bg-surface-container-high p-space-sm flex items-center justify-between gap-3 shadow-sm">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]">headset_mic</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="text-label-md font-label-md text-on-surface">Butuh bantuan darurat pesanan ini?</span>
+                  <span class="text-body-sm font-body-sm text-on-surface-variant truncate">Dispatcher Tukang-In standby 24 jam</span>
+                </div>
+              </div>
+              <button type="button" id="pesananChatCsBtn" class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-tertiary text-label-sm font-label-sm font-bold shadow-sm shrink-0 active:scale-95 transition-transform hover:bg-surface">
+                Chat CS
+              </button>
+            </div>
+
+            <!-- Quick Roommate Cost Splitter Promo Tile -->
+            <div class="rounded-xl bg-surface-container-low p-space-sm flex items-center justify-between gap-2 shadow-sm">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">group</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="text-label-sm font-label-sm text-on-surface font-bold">Split Tagihan Patungan Kos?</span>
+                  <span id="pesananSplitSubtitle" class="text-body-sm font-body-sm text-outline truncate">Bagikan struk Rp 42.000 ke room-mate</span>
+                </div>
+              </div>
+              <button type="button" id="pesananSplitBillBtn" class="px-2.5 py-1.5 rounded-md bg-secondary text-on-secondary text-label-sm font-label-sm font-bold active:scale-95 transition-all shrink-0">
+                Bagi Nota
+              </button>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 2: RIWAYAT (ORDER HISTORY) -->
+          <div id="sectionOrderHistory" class="hidden flex-col gap-space-sm">
+            <!-- Filter Chips Row -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-label-sm font-label-sm">
+              <button type="button" data-hfilter="all" class="pesanan-history-chip px-3 py-1.5 rounded-full bg-primary text-on-primary font-bold shadow-sm whitespace-nowrap">Semua (<span id="histCountAll">3</span>)</button>
+              <button type="button" data-hfilter="completed" class="pesanan-history-chip px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface whitespace-nowrap">Selesai (<span id="histCountCompleted">2</span>)</button>
+              <button type="button" data-hfilter="cancelled" class="pesanan-history-chip px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface whitespace-nowrap">Dibatalkan (<span id="histCountCancelled">1</span>)</button>
+              <button type="button" data-hfilter="month" class="pesanan-history-chip px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface whitespace-nowrap">Bulan Ini</button>
+            </div>
+
+            <div id="pesananHistoryList" class="flex flex-col gap-space-sm"></div>
+
+            <!-- Empty state / Help footer for history -->
+            <div class="p-space-md rounded-xl bg-surface-container-low text-center flex flex-col items-center gap-1.5 mt-2">
+              <div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-outline">
+                <span class="material-symbols-outlined text-[22px]">inventory_2</span>
+              </div>
+              <p id="pesananHistoryFooterCount" class="text-label-md font-label-md text-on-surface">Menampilkan 3 pesanan 60 hari terakhir</p>
+              <p class="text-body-sm font-body-sm text-on-surface-variant">Butuh cetak invoice PDF untuk subsidi kampus atau pemilik kos?</p>
+              <button type="button" id="downloadMonthlyReportBtn" class="mt-1 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary text-label-sm font-label-sm font-bold shadow-sm active:scale-95 transition-all">
+                Unduh Rekap Laporan Bulanan
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: BANTUAN ==================== -->
+      <div class="cust-tab-panel hidden flex flex-col w-full" data-tab="bantuan">
+        <!-- Top Hero & Search Section -->
+        <section class="relative px-gutter pt-3 pb-space-lg overflow-hidden">
+          <div class="absolute -right-12 -top-10 w-44 h-44 rounded-full bg-primary-container/10 blur-2xl pointer-events-none"></div>
+          <div class="absolute -left-10 top-16 w-32 h-32 rounded-full bg-secondary-fixed/20 blur-xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col gap-space-xs">
+            <div class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-primary-container/10 text-primary">
+              <span class="material-symbols-outlined text-[16px]">headset_mic</span>
+              <span class="text-label-sm font-label-sm">Siap Bantu 24/7 di Kampusmu</span>
+            </div>
+            <p class="text-body-sm font-body-sm text-on-surface-variant pt-1">
+              Ada kendala dengan pesanan atau tukangmu?
+            </p>
+            <h2 class="text-headline-lg-mobile font-headline-lg-mobile text-on-surface tracking-tight">
+              Pusat Bantuan &amp; Support Anak Kos
+            </h2>
+
+            <!-- Search Box -->
+            <div class="mt-space-sm relative flex items-center bg-surface-container-lowest rounded-xl shadow-[0_4px_16px_rgba(37,99,235,0.06)] p-1.5">
+              <div class="w-10 h-10 flex items-center justify-center text-primary shrink-0">
+                <span class="material-symbols-outlined text-[22px]">search</span>
+              </div>
+              <input id="faqSearchInput" type="text" placeholder="Cari topik bantuan (misal: pembatalan, garansi)..." class="w-full bg-transparent text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none pr-3" />
+              <button type="button" id="faqSearchClear" aria-label="Bersihkan pencarian" class="hidden w-8 h-8 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <!-- Quick Topic Chips -->
+            <div class="mt-space-xs">
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1.5 no-scrollbar">
+                <span class="text-label-sm font-label-sm text-outline shrink-0 pr-1">Paling dicari:</span>
+                <button type="button" data-quick-topic="Garansi" class="faq-quick-chip shrink-0 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant text-label-md font-label-md transition-colors flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[15px] text-tertiary">verified_user</span>
+                  <span>Garansi Kerusakan</span>
+                </button>
+                <button type="button" data-quick-topic="terlambat" class="faq-quick-chip shrink-0 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant text-label-md font-label-md transition-colors flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[15px] text-primary">timer</span>
+                  <span>Tukang Telat</span>
+                </button>
+                <button type="button" data-quick-topic="pembayaran" class="faq-quick-chip shrink-0 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant text-label-md font-label-md transition-colors flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[15px] text-secondary">payments</span>
+                  <span>Ubah Pembayaran</span>
+                </button>
+                <button type="button" data-quick-topic="verifikasi" class="faq-quick-chip shrink-0 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant text-label-md font-label-md transition-colors flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[15px] text-primary">school</span>
+                  <span>Keamanan Kos</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Direct Emergency Support Cards -->
+        <section class="px-gutter pb-space-lg flex flex-col gap-space-md">
+          <div class="flex items-center justify-between">
+            <h3 class="text-headline-sm font-headline-sm text-on-surface">Bantuan Cepat Langsung</h3>
+            <span class="text-label-sm font-label-sm text-primary flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+              Admin Standby
+            </span>
+          </div>
+
+          <!-- Card 1: Live Chat CS Langsung -->
+          <div class="relative bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_16px_rgba(15,23,42,0.05)] overflow-hidden flex flex-col justify-between gap-space-sm">
+            <div class="absolute right-0 top-0 w-28 h-28 bg-primary-container/10 rounded-bl-[60px] pointer-events-none"></div>
+            <div class="flex flex-col gap-space-xs">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-space-sm">
+                  <div class="w-11 h-11 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary shadow-sm shrink-0">
+                    <span class="material-symbols-outlined text-[24px]">forum</span>
+                  </div>
+                  <div>
+                    <h4 class="text-headline-sm font-headline-sm text-on-surface">Live Chat CS Langsung</h4>
+                    <span class="text-label-sm font-label-sm text-on-surface-variant">Dispatcher Khusus Area Kos</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container/60 text-on-secondary-container text-label-sm font-label-sm font-bold shrink-0">
+                  Online 24/7 • &lt; 2 Mnt
+                </span>
+              </div>
+              <p class="text-body-md font-body-md text-on-surface-variant pt-1 leading-relaxed">
+                Terhubung langsung dengan Admin Dispatcher Tukang-In via chat di aplikasi untuk kendala mendesak, konfirmasi lokasi kamar kos, atau bantuan kedatangan tukang.
+              </p>
+            </div>
+            <div class="pt-space-xs">
+              <button type="button" id="helpChatCsBtn" class="w-full h-12 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary flex items-center justify-center gap-2 text-label-lg font-label-lg shadow-[0_4px_14px_rgba(37,99,235,0.3)] active:scale-[0.99] transition-all">
+                <span class="material-symbols-outlined text-[20px]">chat</span>
+                <span>Mulai Chat di Aplikasi</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 2: Klaim Garansi 100% -->
+          <div class="relative bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_16px_rgba(15,23,42,0.05)] overflow-hidden flex flex-col justify-between gap-space-sm">
+            <div class="absolute right-0 top-0 w-28 h-28 bg-tertiary-fixed/25 rounded-bl-[60px] pointer-events-none"></div>
+            <div class="flex flex-col gap-space-xs">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-space-sm">
+                  <div class="w-11 h-11 rounded-lg bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed shadow-sm shrink-0">
+                    <span class="material-symbols-outlined text-[24px]">verified</span>
+                  </div>
+                  <div>
+                    <h4 class="text-headline-sm font-headline-sm text-on-surface">Ajukan Komplain &amp; Klaim</h4>
+                    <span class="text-label-sm font-label-sm text-on-surface-variant">Jaminan Penggantian 100%</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-tertiary-fixed/60 text-on-tertiary-fixed-variant text-label-sm font-label-sm font-bold shrink-0">
+                  Garansi 48 Jam
+                </span>
+              </div>
+              <p class="text-body-md font-body-md text-on-surface-variant pt-1 leading-relaxed">
+                Barang rusak saat dirakit atau pengerjaan tidak tuntas? Unggah bukti foto &amp; video kerusakan, admin kami verifikasi dalam 1 jam tanpa birokrasi ribet.
+              </p>
+            </div>
+            <div class="pt-space-xs">
+              <button type="button" id="helpWarrantyBtn" class="w-full h-12 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary flex items-center justify-center gap-2 text-label-lg font-label-lg shadow-[0_4px_14px_rgba(37,99,235,0.3)] active:scale-[0.99] transition-all">
+                <span class="material-symbols-outlined text-[20px]">add_photo_alternate</span>
+                <span>Formulir Klaim Garansi</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Safe Trust Micro-Banner -->
+        <section class="px-gutter pb-space-lg">
+          <div class="bg-surface-container rounded-xl p-space-md flex items-center gap-space-sm">
+            <div class="w-14 h-14 rounded-xl bg-primary text-on-primary shrink-0 shadow-sm flex flex-col items-center justify-center">
+              <span class="material-symbols-outlined icon-filled text-[28px]">engineering</span>
+              <span class="text-[9px] font-extrabold tracking-wider">VERIFIED</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1 text-primary">
+                <span class="material-symbols-outlined text-[16px]">security</span>
+                <span class="text-label-sm font-label-sm uppercase">Prosedur Aman Kos</span>
+              </div>
+              <p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5 leading-snug">
+                Semua tukang Tukang-In memakai seragam ber-ID &amp; difoto saat check-in di depan gerbang kos untuk keamanan penghuni.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Categorized FAQ Section -->
+        <section class="px-gutter pb-space-lg flex flex-col gap-space-md">
+          <div class="flex flex-col gap-space-xs">
+            <h3 class="text-headline-sm font-headline-sm text-on-surface">Pertanyaan Populer (FAQ)</h3>
+            <p class="text-body-sm font-body-sm text-on-surface-variant">Jawaban instan untuk masalah umum yang sering dihadapi mahasiswa.</p>
+          </div>
+
+          <!-- Category Filter Chips -->
+          <div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar pb-1">
+            <button type="button" data-faq-cat="all" class="faq-pill shrink-0 px-4 py-2 rounded-full bg-primary text-on-primary hover:bg-primary-container text-label-md font-label-md shadow-sm transition-all">
+              Semua Topik
+            </button>
+            <button type="button" data-faq-cat="tukang" class="faq-pill shrink-0 px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-primary text-label-md font-label-md transition-all">
+              Kendala Tukang
+            </button>
+            <button type="button" data-faq-cat="garansi" class="faq-pill shrink-0 px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-primary text-label-md font-label-md transition-all">
+              Garansi &amp; Klaim
+            </button>
+            <button type="button" data-faq-cat="biaya" class="faq-pill shrink-0 px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-primary text-label-md font-label-md transition-all">
+              Biaya &amp; Bayar
+            </button>
+          </div>
+
+          <!-- Accordion Group -->
+          <div id="faqListContainer" class="flex flex-col gap-2.5">
+            <!-- FAQ 1 (Open by default) -->
+            <div class="faq-item bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_rgba(15,23,42,0.04)] overflow-hidden transition-all" data-category="tukang">
+              <button type="button" class="faq-toggle-btn w-full text-left p-space-md flex items-start justify-between gap-space-sm select-none">
+                <div class="flex items-start gap-space-sm">
+                  <div class="w-8 h-8 rounded-full bg-primary-container/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                    <span class="material-symbols-outlined text-[18px]">alarm_on</span>
+                  </div>
+                  <div>
+                    <h4 class="text-headline-sm font-headline-sm text-on-surface leading-snug">Bagaimana jika tukang terlambat datang?</h4>
+                    <p class="text-label-sm font-label-sm text-outline mt-0.5">Toleransi waktu &amp; kompensasi otomatis</p>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-outline text-[22px] transform transition-transform duration-200 rotate-180 accordion-icon shrink-0">keyboard_arrow_down</span>
+              </button>
+              <div class="accordion-content px-space-md pb-space-md flex flex-col gap-space-xs text-body-md font-body-md text-on-surface-variant leading-relaxed">
+                <p>Jika tukang terlambat <strong>&gt;15 menit</strong> dari estimasi kedatangan tanpa kabar di chat, kamu berhak meminta penugasan ulang (<em>re-assign</em>) ke tukang standby terdekat lain secara gratis.</p>
+                <div class="p-space-sm rounded-lg bg-surface-container-high/60 flex items-center gap-2 text-body-sm font-body-sm text-on-surface">
+                  <span class="material-symbols-outlined text-primary text-[18px] shrink-0">redeem</span>
+                  <span>Otomatis dapat voucher kompensasi <strong>Rp5.000</strong> langsung masuk ke akunmu!</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ 2 -->
+            <div class="faq-item bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_rgba(15,23,42,0.04)] overflow-hidden transition-all" data-category="garansi">
+              <button type="button" class="faq-toggle-btn w-full text-left p-space-md flex items-start justify-between gap-space-sm select-none">
+                <div class="flex items-start gap-space-sm">
+                  <div class="w-8 h-8 rounded-full bg-tertiary-fixed/40 text-tertiary flex items-center justify-center shrink-0 mt-0.5">
+                    <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                  </div>
+                  <div>
+                    <h4 class="text-headline-sm font-headline-sm text-on-surface leading-snug">Sistem Garansi &amp; Bebas Tipu (Penggantian Kerusakan)</h4>
+                    <p class="text-label-sm font-label-sm text-outline mt-0.5">Perlindungan meja, lemari, &amp; cat dinding kamar kos</p>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-outline text-[22px] transform transition-transform duration-200 accordion-icon shrink-0">keyboard_arrow_down</span>
+              </button>
+              <div class="accordion-content hidden px-space-md pb-space-md flex flex-col gap-space-xs text-body-md font-body-md text-on-surface-variant leading-relaxed">
+                <p><strong>Tukang-In</strong> menanggung penuh kerusakan fisik yang diakibatkan kelalaian tukang selama sesi perbaikan atau rakit furnitur (hingga nilai plafon Rp1.500.000 per pesanan). Cukup sertakan foto sebelum dan sesudah kejadian di formulir klaim.</p>
+              </div>
+            </div>
+
+            <!-- FAQ 3 -->
+            <div class="faq-item bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_rgba(15,23,42,0.04)] overflow-hidden transition-all" data-category="biaya">
+              <button type="button" class="faq-toggle-btn w-full text-left p-space-md flex items-start justify-between gap-space-sm select-none">
+                <div class="flex items-start gap-space-sm">
+                  <div class="w-8 h-8 rounded-full bg-secondary-container/50 text-secondary flex items-center justify-center shrink-0 mt-0.5">
+                    <span class="material-symbols-outlined text-[18px]">currency_exchange</span>
+                  </div>
+                  <div>
+                    <h4 class="text-headline-sm font-headline-sm text-on-surface leading-snug">Cara mengubah metode pembayaran (Cash ke QRIS)?</h4>
+                    <p class="text-label-sm font-label-sm text-outline mt-0.5">Fleksibel saat uang tunai pas-pasan di tanggal tua</p>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-outline text-[22px] transform transition-transform duration-200 accordion-icon shrink-0">keyboard_arrow_down</span>
+              </button>
+              <div class="accordion-content hidden px-space-md pb-space-md flex flex-col gap-space-xs text-body-md font-body-md text-on-surface-variant leading-relaxed">
+                <p>Kamu bisa mengganti metode pembayaran kapan saja sebelum tukang menekan status "Pekerjaan Selesai". Minta tukang menunjukkan Dynamic QRIS di aplikasi mereka atau ubah melalui menu rincian tagihan di aplikasi <strong>Tukang-In</strong>.</p>
+              </div>
+            </div>
+
+            <!-- FAQ 4 -->
+            <div class="faq-item bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_rgba(15,23,42,0.04)] overflow-hidden transition-all" data-category="tukang">
+              <button type="button" class="faq-toggle-btn w-full text-left p-space-md flex items-start justify-between gap-space-sm select-none">
+                <div class="flex items-start gap-space-sm">
+                  <div class="w-8 h-8 rounded-full bg-primary-container/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                    <span class="material-symbols-outlined text-[18px]">badge</span>
+                  </div>
+                  <div>
+                    <h4 class="text-headline-sm font-headline-sm text-on-surface leading-snug">Apakah tukang aman dan terverifikasi di area kos?</h4>
+                    <p class="text-label-sm font-label-sm text-outline mt-0.5">Verifikasi ketat SKCK, KTP, dan etika bertamu kos putri</p>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-outline text-[22px] transform transition-transform duration-200 accordion-icon shrink-0">keyboard_arrow_down</span>
+              </button>
+              <div class="accordion-content hidden px-space-md pb-space-md flex flex-col gap-space-xs text-body-md font-body-md text-on-surface-variant leading-relaxed">
+                <p>Tentu! 100% tukang <strong>Tukang-In</strong> melewati background check ketat (SKCK aktif, KTP asli, dan verifikasi domisili). Khusus kos putri, kami menyediakan opsi <strong>"Tukang Ramah Kos Putri"</strong> yang mematuhi batas jam kunjung dan regulasi ibu kos.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="faqEmptyState" class="hidden bg-surface-container-lowest rounded-xl p-5 text-center text-body-sm text-on-surface-variant shadow-sm">
+            Topik yang dicari belum ditemukan. Silakan hubungi Live Chat CS Tukang-In di atas.
+          </div>
+        </section>
+
+        <!-- Student Community Safety & Hotline Banner -->
+        <section class="px-gutter pb-space-lg">
+          <div class="relative rounded-2xl bg-gradient-to-r from-primary to-primary-container p-space-md text-on-primary shadow-lg overflow-hidden flex flex-col gap-space-sm">
+            <div class="absolute -right-6 -bottom-6 w-36 h-36 bg-surface-container-lowest/10 rounded-full blur-xl pointer-events-none"></div>
+            <div class="flex items-start gap-space-sm z-10">
+              <div class="w-10 h-10 rounded-lg bg-surface-container-lowest/20 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px] text-on-primary">campaign</span>
+              </div>
+              <div class="flex-1">
+                <h4 class="text-headline-sm font-headline-sm text-on-primary leading-tight">Masih butuh bantuan langsung?</h4>
+                <p class="text-body-sm font-body-sm text-on-primary-container mt-1">Tim Dispatcher kampus kami siap siaga di Malang Raya &amp; sekitarnya.</p>
+              </div>
+            </div>
+            <div class="pt-1 z-10">
+              <button type="button" id="hotlineCallBtn" class="w-full h-11 rounded-lg bg-surface-container-lowest text-primary hover:bg-surface-container-low flex items-center justify-center gap-2 text-label-lg font-label-lg font-bold shadow-md transition-all active:scale-[0.98]">
+                <span class="material-symbols-outlined text-[20px]">phone_in_talk</span>
+                <span>Hotline Darurat Kos: 0812-TUKANG-IN</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== TAB 4: PROFIL ==================== -->
+      <div class="cust-tab-panel hidden flex flex-col w-full" data-tab="profil">
+        <div class="px-margin pt-space-sm pb-space-lg flex flex-col gap-space-lg">
+          <!-- Back to Beranda Quick Bar -->
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" id="custBackHomeBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-fixed/70 hover:bg-primary-fixed text-primary font-label-md text-label-md active:scale-95 transition-all shadow-sm">
+              <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+              Kembali ke Beranda
+            </button>
+            <span class="px-2.5 py-1 rounded-full bg-secondary-container/70 text-on-secondary-container font-label-sm text-label-sm">Profil Saya</span>
+          </div>
+
+          <!-- Hero / Profile Card -->
+          <section class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_2px_12px_-2px_rgba(19,27,46,0.06)] relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-primary-fixed/40 blur-2xl pointer-events-none"></div>
+            <div class="flex items-start gap-space-md relative z-10">
+              <!-- Avatar with change photo trigger -->
+              <div class="relative shrink-0">
+                <div id="custProfileAvatarWrap" class="w-20 h-20 rounded-full overflow-hidden shadow-sm bg-primary-fixed text-primary flex items-center justify-center font-headline-lg font-extrabold">
+                  <span id="custProfileInitials">NS</span>
+                </div>
+                <label aria-label="Ganti Foto Profil" title="Ganti Foto Profil" class="cursor-pointer absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md active:scale-90 transition-transform">
+                  <input id="custPhotoInput" type="file" accept="image/*" class="hidden" />
+                  <span class="material-symbols-outlined text-[15px]">photo_camera</span>
+                </label>
+              </div>
+
+              <!-- Name, university, and student metadata -->
+              <div class="flex-1 min-w-0 flex flex-col pt-0.5">
+                <div class="flex items-center gap-space-xs mb-0.5">
+                  <h2 id="custProfileName" class="text-headline-sm font-headline-sm text-on-surface truncate">Nadia Safitri</h2>
+                  <span class="material-symbols-outlined icon-filled text-primary text-[18px]" title="Akun Terverifikasi">verified</span>
+                </div>
+                <p id="custProfilePhone" class="text-body-sm font-body-sm text-on-surface-variant truncate">0857-1122-3344</p>
+                <p id="custProfileEmail" class="text-body-sm font-body-sm text-on-surface-variant truncate">nadia@tukangin.id</p>
+
+                <!-- Badges cluster -->
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-label-sm font-label-sm">
+                    <span class="material-symbols-outlined icon-filled text-[13px]">school</span>
+                    Mahasiswa Aktif
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm max-w-full">
+                    <span class="material-symbols-outlined text-[13px] shrink-0">location_on</span>
+                    <span id="custProfileShortLoc" class="truncate">Kos Melati, Malang</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Stats Pill Strip -->
+            <div class="mt-space-md bg-surface-container-low rounded-lg p-3 flex items-center justify-around text-center">
+              <div class="flex flex-col items-center flex-1">
+                <div class="flex items-center gap-1 text-primary">
+                  <span class="material-symbols-outlined icon-filled text-[18px]">task_alt</span>
+                  <span id="profileCompletedStat" class="text-label-lg font-label-lg">4 Selesai</span>
+                </div>
+                <span class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Pesanan Sukses</span>
+              </div>
+              <div class="w-px h-7 bg-outline-variant/30"></div>
+              <div class="flex flex-col items-center flex-1">
+                <div class="flex items-center gap-1 text-secondary">
+                  <span class="material-symbols-outlined icon-filled text-[18px]">savings</span>
+                  <span id="profilePromoSavedStat" class="text-label-lg font-label-lg">Rp0</span>
+                </div>
+                <span class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Hemat via Promo</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Group 1: Informasi Kos & Pembayaran -->
+          <section class="flex flex-col gap-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Informasi Kos &amp; Bayar</h3>
+              <span class="text-label-sm font-label-sm text-primary">Prioritas Servis</span>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)] overflow-hidden">
+              <!-- Alamat Kos -->
+              <button type="button" id="editLocationFromProfileBtn" class="w-full text-left flex items-start gap-space-md p-space-md hover:bg-surface-container-low active:bg-surface-container transition-colors">
+                <div class="w-10 h-10 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-[22px]">apartment</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <span class="text-label-lg font-label-lg text-on-surface truncate">Alamat Kos Saya</span>
+                    <span class="material-symbols-outlined text-outline text-[18px] shrink-0 ml-1">chevron_right</span>
+                  </div>
+                  <p id="custProfileAddress" class="text-body-sm font-body-sm text-on-surface-variant line-clamp-1 mt-0.5">Kos Melati Indah, Lt 2 Kamar 204</p>
+                  <p class="text-body-sm font-body-sm text-outline text-xs mt-0.5 italic">Patokan: Bel dekat tangga samping parkir motor</p>
+                </div>
+              </button>
+
+              <div class="h-px bg-surface-container mx-space-md"></div>
+
+              <!-- Metode Pembayaran -->
+              <button type="button" id="profilePaymentBtn" class="w-full text-left flex items-start gap-space-md p-space-md hover:bg-surface-container-low active:bg-surface-container transition-colors">
+                <div class="w-10 h-10 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-[22px]">account_balance_wallet</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-label-lg font-label-lg text-on-surface">Metode Pembayaran</span>
+                      <span id="profileDefaultPayBadge" class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-label-sm">Default: QRIS</span>
+                    </div>
+                    <span class="material-symbols-outlined text-outline text-[18px] shrink-0 ml-1">chevron_right</span>
+                  </div>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant line-clamp-1 mt-0.5">QRIS Instan, GoPay (Terhubung), Tunai di Tempat</p>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Group 2: Benefit & Promo Mahasiswa -->
+          <section class="flex flex-col gap-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Benefit &amp; Hemat Mahasiswa</h3>
+              <span class="text-label-sm font-label-sm text-secondary font-bold">Hemat s/d 40%</span>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)] overflow-hidden">
+              <!-- Voucher & Promo -->
+              <button type="button" id="profileVoucherBtn" class="w-full text-left flex items-start gap-space-md p-space-md hover:bg-surface-container-low active:bg-surface-container transition-colors">
+                <div class="w-10 h-10 rounded-lg bg-secondary-container/40 text-secondary flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-[22px]">confirmation_number</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-label-lg font-label-lg text-on-surface">Voucher &amp; Promo Saya</span>
+                      <span class="px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary text-[10px] font-label-sm">2 Aktif</span>
+                    </div>
+                    <span class="material-symbols-outlined text-outline text-[18px] shrink-0 ml-1">chevron_right</span>
+                  </div>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant line-clamp-1 mt-0.5">MAHASISWABARU (Diskon 40%) siap pakai</p>
+                </div>
+              </button>
+
+              <div class="h-px bg-surface-container mx-space-md"></div>
+
+              <!-- Split Tagihan Kos -->
+              <button type="button" id="profileSplitterBtn" class="w-full text-left flex items-start gap-space-md p-space-md hover:bg-surface-container-low active:bg-surface-container transition-colors">
+                <div class="w-10 h-10 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-[22px]">group_work</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <span class="text-label-lg font-label-lg text-on-surface">Split Tagihan &amp; Patungan</span>
+                    <span class="material-symbols-outlined text-outline text-[18px] shrink-0 ml-1">chevron_right</span>
+                  </div>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant line-clamp-1 mt-0.5">Riwayat bagi ongkos servis tukang bareng anak kos</p>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Group 3: Keamanan & Preferensi -->
+          <section class="flex flex-col gap-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Keamanan &amp; Notifikasi</h3>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06)] overflow-hidden">
+              <!-- Keamanan Akun -->
+              <button type="button" id="profileSecurityBtn" class="w-full text-left flex items-start gap-space-md p-space-md hover:bg-surface-container-low active:bg-surface-container transition-colors">
+                <div class="w-10 h-10 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center shrink-0 mt-0.5">
+                  <span class="material-symbols-outlined text-[22px]">verified_user</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <span class="text-label-lg font-label-lg text-on-surface">Keamanan Akun</span>
+                    <span class="material-symbols-outlined text-outline text-[18px] shrink-0 ml-1">chevron_right</span>
+                  </div>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant line-clamp-1 mt-0.5">PIN Transaksi, Password &amp; Fingerprint login</p>
+                </div>
+              </button>
+
+              <div class="h-px bg-surface-container mx-space-md"></div>
+
+              <!-- Notifikasi & WhatsApp Toggle -->
+              <div class="flex items-center justify-between gap-space-md p-space-md">
+                <div class="w-10 h-10 rounded-lg bg-secondary-container/40 text-secondary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[22px]">mark_chat_unread</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <span class="text-label-lg font-label-lg text-on-surface block">Update via WhatsApp</span>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant line-clamp-1 mt-0.5">Status kedatangan tukang langsung via WA</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input id="whatsappToggle" type="checkbox" checked class="sr-only peer" />
+                  <div class="w-11 h-6 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Legal Links -->
+          <div class="flex items-center justify-center gap-3 pt-1 text-center flex-wrap">
+            <button type="button" id="profileTermsLink" class="text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors">Syarat &amp; Ketentuan</button>
+            <span class="text-outline-variant">•</span>
+            <button type="button" id="profilePrivacyLink" class="text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors">Kebijakan Privasi</button>
+            <span class="text-outline-variant">•</span>
+            <button type="button" id="profileHelpLink" class="text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors">Pusat Bantuan</button>
+          </div>
+
+          <!-- Log Out Action Button -->
+          <div class="pt-1">
+            <button type="button" id="custLogoutBtn" class="w-full h-12 rounded-lg bg-error-container text-on-error-container font-label-lg text-label-lg flex items-center justify-center gap-2 hover:bg-error-container/80 active:scale-[0.99] transition-all">
+              <span class="material-symbols-outlined text-[20px]">logout</span>
+              <span>Keluar dari Akun</span>
+            </button>
+          </div>
+
+          <!-- App Version & Mission Microcopy -->
+          <footer class="text-center pt-1 pb-4 flex flex-col items-center gap-1">
+            <div class="flex items-center gap-1.5 text-on-surface-variant text-label-sm font-label-sm">
+              <span class="w-2 h-2 rounded-full bg-secondary"></span>
+              <span>Tukang-In App v1.0 (Malang Student Edition)</span>
+            </div>
+            <p class="text-body-sm font-body-sm text-outline text-xs">
+              Solusi Tukang Cepat &amp; Aman Anak Kos • Dibuat dengan cinta untuk perantau
+            </p>
+          </footer>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <nav class="mobile-fixed-bottom pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_20px_rgba(19,27,46,0.06)] border-t border-outline-variant/30">
+      <div class="flex justify-around items-center h-16 px-space-xs">
+        <a aria-current="page" class="cust-nav-item flex flex-col items-center justify-center min-w-[4rem] h-14 transition-colors gap-0.5 text-primary font-bold" data-path="beranda" href="#beranda">
+          <span class="material-symbols-outlined icon-filled text-[1.375rem]">home</span>
+          <span class="font-label-md text-label-md">Beranda</span>
+        </a>
+        <a class="cust-nav-item flex flex-col items-center justify-center min-w-[4rem] h-14 text-on-surface-variant hover:text-on-surface transition-colors gap-0.5" data-path="pesanan" href="#pesanan">
+          <span class="material-symbols-outlined text-[1.375rem]">receipt_long</span>
+          <span class="font-label-md text-label-md">Pesanan</span>
+        </a>
+        <a class="cust-nav-item flex flex-col items-center justify-center min-w-[4rem] h-14 text-on-surface-variant hover:text-on-surface transition-colors gap-0.5" data-path="bantuan" href="#bantuan">
+          <span class="material-symbols-outlined text-[1.375rem]">support_agent</span>
+          <span class="font-label-md text-label-md">Bantuan</span>
+        </a>
+        <a class="cust-nav-item flex flex-col items-center justify-center min-w-[4rem] h-14 text-on-surface-variant hover:text-on-surface transition-colors gap-0.5" data-path="profil" href="#profil">
+          <span class="material-symbols-outlined text-[1.375rem]">person</span>
+          <span class="font-label-md text-label-md">Profil</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL: BOOKING / PESAN JASA (STEP-BY-STEP LENGKAP) -->
+  <div id="bookingModal" class="hidden mobile-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="mobile-bottom-sheet p-5 pb-safe flex flex-col gap-3.5 max-h-[92dvh] overflow-y-auto">
+      <div class="w-10 h-1.5 bg-outline-variant rounded-full mx-auto -mt-1 shrink-0"></div>
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <span class="font-label-sm text-label-sm text-primary uppercase">Pesan Layanan Tukang-In</span>
+          <h2 id="bookingModalTitle" class="font-headline-sm text-headline-sm text-on-surface truncate">Rakit Meja &amp; Lemari</h2>
+        </div>
+        <button type="button" id="closeBookingModal" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <!-- Step-by-Step Progress Indicator -->
+      <div id="bookingStepIndicator" class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-surface-container shrink-0">
+        <button type="button" data-step="1" class="booking-step-tab py-2 px-1.5 rounded-lg bg-primary text-on-primary font-label-sm text-[11px] flex items-center justify-center gap-1 transition-all shadow-sm">
+          <span class="w-4 h-4 rounded-full bg-white/25 text-[10px] font-extrabold flex items-center justify-center">1</span>
+          <span class="truncate">Barang &amp; Foto</span>
+        </button>
+        <button type="button" data-step="2" class="booking-step-tab py-2 px-1.5 rounded-lg text-on-surface-variant font-label-sm text-[11px] flex items-center justify-center gap-1 transition-all">
+          <span class="w-4 h-4 rounded-full bg-outline-variant/40 text-[10px] font-extrabold flex items-center justify-center">2</span>
+          <span class="truncate">Jadwal &amp; Lokasi</span>
+        </button>
+        <button type="button" data-step="3" class="booking-step-tab py-2 px-1.5 rounded-lg text-on-surface-variant font-label-sm text-[11px] flex items-center justify-center gap-1 transition-all">
+          <span class="w-4 h-4 rounded-full bg-outline-variant/40 text-[10px] font-extrabold flex items-center justify-center">3</span>
+          <span class="truncate">Aman &amp; Bayar</span>
+        </button>
+      </div>
+
+      <form id="bookingForm" class="flex flex-col gap-3">
+        <!-- ==================== STEP 1: BARANG, MODE & UPLOAD FOTO PANDUAN ==================== -->
+        <div id="bookingStep1" class="booking-step-panel flex flex-col gap-3">
+          <!-- Mode Layanan: Pasang / Bongkar / Bongkar+Pindah -->
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface">Pilih Jenis Pengerjaan</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="bookingServiceMode" value="pasang" checked class="peer sr-only" />
+                <div class="p-2.5 rounded-xl border-2 border-outline-variant/60 bg-surface-container-low peer-checked:border-primary peer-checked:bg-primary-fixed/50 text-center flex flex-col items-center gap-0.5 transition-all">
+                  <span class="material-symbols-outlined text-[18px] text-primary">handyman</span>
+                  <span class="font-label-sm text-[11px] text-on-surface font-bold">Pasang / Rakit</span>
+                  <span class="text-[10px] text-on-surface-variant">Tarif dasar</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="bookingServiceMode" value="bongkar" class="peer sr-only" />
+                <div class="p-2.5 rounded-xl border-2 border-outline-variant/60 bg-surface-container-low peer-checked:border-primary peer-checked:bg-primary-fixed/50 text-center flex flex-col items-center gap-0.5 transition-all">
+                  <span class="material-symbols-outlined text-[18px] text-tertiary">construction</span>
+                  <span class="font-label-sm text-[11px] text-on-surface font-bold">Bongkar Saja</span>
+                  <span class="text-[10px] text-secondary font-semibold">Hemat Rp5rb</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="bookingServiceMode" value="bongkar_pindah" class="peer sr-only" />
+                <div class="p-2.5 rounded-xl border-2 border-outline-variant/60 bg-surface-container-low peer-checked:border-secondary peer-checked:bg-secondary-container/50 text-center flex flex-col items-center gap-0.5 transition-all">
+                  <span class="material-symbols-outlined text-[18px] text-secondary">local_shipping</span>
+                  <span class="font-label-sm text-[11px] text-on-surface font-bold">Bongkar+Pindah</span>
+                  <span class="text-[10px] text-tertiary font-semibold">+Rp25.000</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Detail Pekerjaan -->
+          <div class="flex flex-col gap-1">
+            <label for="bookingServiceInput" class="font-label-sm text-label-sm text-on-surface-variant">Detail Barang / Pekerjaan <span class="text-error">*</span></label>
+            <input id="bookingServiceInput" type="text" required placeholder="Contoh: Rakit meja belajar &amp; rak buku knock-down" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md focus:outline-none focus:border-primary" />
+          </div>
+
+          <!-- Upload Foto Kardus / Buku Panduan -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label class="font-label-sm text-label-sm text-on-surface">Foto Kardus / Buku Panduan</label>
+              <span class="text-[10px] font-semibold text-primary bg-primary-fixed/60 px-2 py-0.5 rounded-full">Disarankan</span>
+            </div>
+            <label for="bookingGuidePhotoInput" class="cursor-pointer rounded-xl border-2 border-dashed border-primary/40 bg-surface-container-low hover:bg-surface-container p-3.5 flex items-center gap-3 transition-colors">
+              <div class="w-11 h-11 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]">add_a_photo</span>
+              </div>
+              <div class="flex flex-col min-w-0 flex-1">
+                <span id="bookingGuidePhotoLabel" class="font-label-md text-label-md text-on-surface truncate">Unggah Foto Kardus / Panduan</span>
+                <span class="font-body-sm text-[11px] text-on-surface-variant leading-snug">Bantu tukang menyiapkan obeng, bor, atau kunci yang sesuai.</span>
+              </div>
+              <input id="bookingGuidePhotoInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <!-- Preview Thumbnail -->
+            <div id="bookingGuidePhotoPreviewWrap" class="hidden rounded-xl bg-surface-container-low border border-outline-variant/60 p-2 flex items-center gap-3">
+              <img id="bookingGuidePhotoImg" src="" alt="Preview Foto Kardus/Panduan" class="w-14 h-14 rounded-lg object-cover border border-outline-variant/40 shrink-0" />
+              <div class="flex flex-col min-w-0 flex-1">
+                <span id="bookingGuidePhotoName" class="font-label-sm text-label-sm text-on-surface truncate">panduan.jpg</span>
+                <span class="text-[11px] text-secondary font-semibold flex items-center gap-0.5">
+                  <span class="material-symbols-outlined text-[13px]">check_circle</span> Siap dilihat Admin &amp; Tukang
+                </span>
+              </div>
+              <button type="button" id="removeGuidePhotoBtn" aria-label="Hapus Foto" class="w-8 h-8 rounded-full bg-error-container/70 text-error flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[17px]">delete</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" id="bookingNextStep1Btn" class="w-full min-h-[46px] rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow flex items-center justify-center gap-1.5 transition-colors">
+            <span>Lanjut: Jadwal &amp; Lokasi</span>
+            <span class="material-symbols-outlined text-[19px]">arrow_forward</span>
+          </button>
+        </div>
+
+        <!-- ==================== STEP 2: JADWAL KEDATANGAN & LOKASI KAMAR ==================== -->
+        <div id="bookingStep2" class="booking-step-panel hidden flex flex-col gap-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-1">
+              <label for="bookingDateInput" class="font-label-sm text-label-sm text-on-surface-variant">Tanggal Kunjungan</label>
+              <input id="bookingDateInput" type="date" required class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-sm font-semibold focus:outline-none focus:border-primary" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="bookingTimeSlotSelect" class="font-label-sm text-label-sm text-on-surface-variant">Slot Jam Kedatangan</label>
+              <select id="bookingTimeSlotSelect" class="w-full min-h-[42px] px-2.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-sm font-semibold focus:outline-none focus:border-primary">
+                <option value="Segera (Express ~15 mnt)">Segera (~15 mnt)</option>
+                <option value="08:00 - 10:00 WIB">08:00 - 10:00 WIB</option>
+                <option value="10:00 - 12:00 WIB">10:00 - 12:00 WIB</option>
+                <option value="13:00 - 15:00 WIB">13:00 - 15:00 WIB</option>
+                <option value="15:00 - 17:00 WIB">15:00 - 17:00 WIB</option>
+                <option value="18:00 - 20:00 WIB">18:00 - 20:00 WIB</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="bookingAddressInput" class="font-label-sm text-label-sm text-on-surface-variant">Alamat Kos / Lokasi Malang <span class="text-error">*</span></label>
+            <input id="bookingAddressInput" type="text" required class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md focus:outline-none focus:border-primary" />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="bookingRoomPosInput" class="font-label-sm text-label-sm text-on-surface-variant">Lokasi Kamar &amp; Posisi Barang <span class="text-error">*</span></label>
+            <input id="bookingRoomPosInput" type="text" required placeholder="Cth: Lantai 2, Kamar 204 — paket di samping pintu" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md focus:outline-none focus:border-primary" />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="bookingNoteInput" class="font-label-sm text-label-sm text-on-surface-variant">Catatan Tambahan untuk Tukang</label>
+            <input id="bookingNoteInput" type="text" placeholder="Cth: Butuh obeng cordless, bel samping tangga naik" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md focus:outline-none focus:border-primary" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" id="bookingBackStep2Btn" class="min-h-[44px] rounded-xl bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-[18px]">arrow_back</span> Kembali
+            </button>
+            <button type="button" id="bookingNextStep2Btn" class="min-h-[44px] rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow flex items-center justify-center gap-1">
+              Lanjut: Bayar <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== STEP 3: OPSI DROP-OFF AMAN, ASURANSI & PEMBAYARAN ==================== -->
+        <div id="bookingStep3" class="booking-step-panel hidden flex flex-col gap-3">
+          <!-- Opsi Penyerahan / Drop-off Aman -->
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+              Opsi Penyerahan &amp; Keamanan Barang
+            </label>
+            <div class="flex flex-col gap-1.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="bookingDropoffMode" value="temu_langsung" checked class="peer sr-only" />
+                <div class="p-2.5 rounded-xl border-2 border-outline-variant/60 bg-surface-container-low peer-checked:border-primary peer-checked:bg-primary-fixed/40 flex items-center justify-between gap-2 transition-all">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-label-md text-label-md text-on-surface">Temu Langsung di Kamar</span>
+                    <span class="text-[11px] text-on-surface-variant">Anda berada di kos saat tukang tiba.</span>
+                  </div>
+                  <span class="font-label-sm text-secondary font-bold shrink-0">Gratis</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="bookingDropoffMode" value="titip_aman" class="peer sr-only" />
+                <div class="p-2.5 rounded-xl border-2 border-outline-variant/60 bg-surface-container-low peer-checked:border-secondary peer-checked:bg-secondary-container/40 flex items-center justify-between gap-2 transition-all">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-label-md text-label-md text-on-surface">Titip Aman (Drop-off Depan/Pos Kos)</span>
+                    <span class="text-[11px] text-on-surface-variant">Tukang foto bukti serah-terima &amp; verifikasi GPS gerbang.</span>
+                  </div>
+                  <span class="font-label-sm text-primary font-bold shrink-0">+Rp5.000</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="bookingDropoffMode" value="jemput_simpan" class="peer sr-only" />
+                <div class="p-2.5 rounded-xl border-2 border-outline-variant/60 bg-surface-container-low peer-checked:border-tertiary peer-checked:bg-tertiary-fixed/40 flex items-center justify-between gap-2 transition-all">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-label-md text-label-md text-on-surface">Jemput &amp; Simpan Sementara</span>
+                    <span class="text-[11px] text-on-surface-variant">Aman saat kuliah — tukang jemput paket &amp; simpan s/d jadwal pasang.</span>
+                  </div>
+                  <span class="font-label-sm text-tertiary font-bold shrink-0">+Rp15.000</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Add-on Asuransi Barang -->
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-secondary-container/30 border border-secondary/30 cursor-pointer">
+            <input id="bookingInsuranceCheck" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-secondary shrink-0" />
+            <div class="flex flex-col flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label-md text-label-md text-on-surface">Proteksi Asuransi Barang Kos</span>
+                <span class="font-label-sm text-secondary font-bold shrink-0">+Rp5.000</span>
+              </div>
+              <span class="text-[11px] text-on-surface-variant leading-snug">Perlindungan risiko kehilangan/kerusakan hingga Rp1.500.000 + Garansi Pasang 48 Jam.</span>
+            </div>
+          </label>
+
+          <!-- Kode Promo & Metode Pembayaran -->
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-1">
+              <label for="bookingVoucherInput" class="font-label-sm text-label-sm text-on-surface-variant">Kode Promo</label>
+              <input id="bookingVoucherInput" type="text" placeholder="MAHASISWABARU" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-sm uppercase font-bold focus:outline-none focus:border-primary" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="bookingPaymentSelect" class="font-label-sm text-label-sm text-on-surface-variant">Pembayaran</label>
+              <select id="bookingPaymentSelect" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-sm focus:outline-none focus:border-primary">
+                <option value="QRIS Instant (Lunas)">QRIS Instant</option>
+                <option value="Cash di Tempat (COD)">Cash (COD)</option>
+                <option value="GoPay (Lunas)">GoPay</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Rincian Biaya Transparan -->
+          <div class="bg-primary-fixed/35 rounded-xl p-3 flex flex-col gap-1.5 border border-primary/15">
+            <div id="bookingPriceBreakdown" class="flex flex-col gap-1 text-[11px] text-on-surface-variant border-b border-outline-variant/40 pb-1.5"></div>
+            <div class="flex items-center justify-between pt-0.5">
+              <div>
+                <p class="font-label-sm text-label-sm text-on-surface font-bold">Total Estimasi</p>
+                <p id="bookingDiscountInfo" class="text-[11px] text-secondary font-bold hidden">Promo diterapkan</p>
+              </div>
+              <span id="bookingPricePreview" class="font-headline-sm text-headline-sm text-primary font-extrabold">Rp40.000</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-0.5">
+            <button type="button" id="bookingBackStep3Btn" class="min-h-[46px] rounded-xl bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-[18px]">arrow_back</span> Kembali
+            </button>
+            <button type="submit" class="col-span-2 min-h-[46px] rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow transition-colors flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[19px]">check_circle</span>
+              <span>Konfirmasi &amp; Pesan</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LIVE TRACKING -->
+  <div id="trackingModal" class="hidden mobile-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="mobile-bottom-sheet p-5 pb-safe flex flex-col gap-4">
+      <div class="w-10 h-1.5 bg-outline-variant rounded-full mx-auto -mt-1"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-headline-sm text-headline-sm text-on-surface">Live Tracking Tukang</h2>
+          <p id="trackingModalSubtitle" class="font-body-sm text-body-sm text-on-surface-variant">Pak Joko Santoso sedang menuju kosmu</p>
+        </div>
+        <button type="button" id="closeTrackingModal" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div id="trackingModalBody" class="flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOCATION PICKER -->
+  <div id="locationModal" class="hidden mobile-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="mobile-bottom-sheet p-5 pb-safe flex flex-col gap-4">
+      <div class="w-10 h-1.5 bg-outline-variant rounded-full mx-auto -mt-1"></div>
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline-sm text-headline-sm text-on-surface">Ubah Lokasi Panggilan</h2>
+        <button type="button" id="closeLocationModal" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form id="locationForm" class="flex flex-col gap-3">
+        <input id="locationCustomInput" type="text" required placeholder="Nama Kos, Jalan, & Nomor Kamar" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md focus:outline-none focus:border-primary" />
+        <div class="flex flex-col gap-2">
+          <p class="font-label-sm text-label-sm text-on-surface-variant">Lokasi Tersimpan di Malang</p>
+          <button type="button" data-preset="Kos Melati, Malang (Kamar 204)" class="location-preset-btn text-left p-3 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center gap-2 font-body-sm">
+            <span class="material-symbols-outlined text-primary text-[18px]">home_pin</span> Kos Melati, Malang (Kamar 204)
+          </button>
+          <button type="button" data-preset="Griya Mahasiswa UB, Jl. Veteran (Lt. 2)" class="location-preset-btn text-left p-3 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center gap-2 font-body-sm">
+            <span class="material-symbols-outlined text-primary text-[18px]">apartment</span> Griya Mahasiswa UB, Jl. Veteran (Lt. 2)
+          </button>
+          <button type="button" data-preset="Sigura-gura Residence, Sukun (Kamar 12)" class="location-preset-btn text-left p-3 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center gap-2 font-body-sm">
+            <span class="material-symbols-outlined text-primary text-[18px]">location_on</span> Sigura-gura Residence, Sukun (Kamar 12)
+          </button>
+        </div>
+        <button type="submit" class="w-full min-h-[44px] rounded-xl bg-primary text-on-primary font-label-lg text-label-lg">Simpan Lokasi</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PATUNGAN MAHASISWA CALCULATOR -->
+  <div id="splitterModal" class="hidden mobile-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="mobile-bottom-sheet p-5 pb-safe flex flex-col gap-4">
+      <div class="w-10 h-1.5 bg-outline-variant rounded-full mx-auto -mt-1"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-headline-sm text-headline-sm text-on-surface">Patungan Mahasiswa</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Hitung patungan pindahan atau rakit bareng temen sekos</p>
+        </div>
+        <button type="button" id="closeSplitterModal" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-1">
+          <label class="font-label-sm text-label-sm text-on-surface-variant">Total Biaya Jasa (Rp)</label>
+          <input id="splitTotalInput" type="number" value="90000" step="5000" min="10000" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md font-bold" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="font-label-sm text-label-sm text-on-surface-variant">Jumlah Teman Sekos (Orang)</label>
+          <input id="splitPeopleInput" type="number" value="3" min="2" max="10" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md font-bold" />
+        </div>
+        <div class="bg-secondary-container/50 rounded-xl p-4 text-center">
+          <p class="font-label-sm text-label-sm text-on-secondary-fixed-variant">Biaya Per Orang</p>
+          <p id="splitResultVal" class="font-headline-lg text-headline-lg text-secondary font-extrabold mt-0.5">Rp30.000</p>
+        </div>
+        <button type="button" id="copySplitBtn" class="w-full min-h-[44px] rounded-xl bg-primary text-on-primary font-label-lg text-label-lg">Salin Ringkasan Patungan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GENERIC INFO / NOTIFICATIONS / TERMS -->
+  <div id="custInfoModal" class="hidden mobile-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="mobile-bottom-sheet p-5 pb-safe flex flex-col gap-4">
+      <div class="w-10 h-1.5 bg-outline-variant rounded-full mx-auto -mt-1"></div>
+      <div class="flex items-center justify-between">
+        <h2 id="custInfoTitle" class="font-headline-sm text-headline-sm text-on-surface">Informasi</h2>
+        <button type="button" id="closeCustInfoModal" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div id="custInfoBody" class="flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: BERI RATING & ULASAN -->
+  <div id="ratingModal" class="hidden mobile-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="mobile-bottom-sheet p-5 pb-safe flex flex-col gap-4">
+      <div class="w-10 h-1.5 bg-outline-variant rounded-full mx-auto -mt-1"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="font-label-sm text-label-sm text-tertiary uppercase">Koin Kos +500 Poin</span>
+          <h2 id="ratingModalTitle" class="font-headline-sm text-headline-sm text-on-surface">Beri Rating Pesanan</h2>
+        </div>
+        <button type="button" id="closeRatingModal" class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form id="ratingForm" class="flex flex-col gap-3">
+        <div class="flex items-center justify-center gap-2 py-2" id="ratingStarsGroup">
+          <button type="button" data-star="1" class="rating-star-btn text-tertiary-container"><span class="material-symbols-outlined icon-filled text-[32px]">star</span></button>
+          <button type="button" data-star="2" class="rating-star-btn text-tertiary-container"><span class="material-symbols-outlined icon-filled text-[32px]">star</span></button>
+          <button type="button" data-star="3" class="rating-star-btn text-tertiary-container"><span class="material-symbols-outlined icon-filled text-[32px]">star</span></button>
+          <button type="button" data-star="4" class="rating-star-btn text-tertiary-container"><span class="material-symbols-outlined icon-filled text-[32px]">star</span></button>
+          <button type="button" data-star="5" class="rating-star-btn text-tertiary-container"><span class="material-symbols-outlined icon-filled text-[32px]">star</span></button>
+        </div>
+        <textarea id="ratingCommentInput" rows="3" required placeholder="Ceritakan pengalamanmu menggunakan tukang Tukang-In..." class="w-full p-3 rounded-xl bg-surface-container-low border border-outline-variant/60 text-body-md focus:outline-none focus:border-primary"></textarea>
+        <button type="submit" class="w-full min-h-[46px] rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow">Kirim Ulasan &amp; Klaim 500 Poin</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FORMULIR KLAIM GARANSI -->
+  <div id="claimModal" class="hidden mobile-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="mobile-bottom-sheet p-5 pb-safe flex flex-col gap-4">
+      <div class="w-10 h-1.5 bg-outline-variant rounded-full mx-auto -mt-1"></div>
+      <div class="flex items-center justify-between pb-1">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-lg bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+            <span class="material-symbols-outlined text-[20px]">verified</span>
+          </div>
+          <div>
+            <h3 class="text-headline-sm font-headline-sm text-on-surface">Ajukan Klaim Garansi</h3>
+            <p class="text-label-sm font-label-sm text-outline">Proses pencairan &amp; perbaikan ulang 100%</p>
+          </div>
+        </div>
+        <button type="button" id="closeClaimModalBtn" class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <form id="claimWarrantyForm" class="flex flex-col gap-space-sm">
+        <div>
+          <label class="text-label-md font-label-md text-on-surface mb-1 block">ID Pesanan Terkait</label>
+          <div class="flex items-center bg-surface-container-low rounded-lg px-3 py-2.5 border border-outline-variant/40">
+            <span class="material-symbols-outlined text-outline text-[18px] mr-2">receipt</span>
+            <input id="claimOrderIdInput" type="text" required placeholder="Contoh: #TI-7821 (cek di tab Pesanan)" class="bg-transparent text-body-md font-body-md text-on-surface w-full focus:outline-none placeholder:text-outline" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-label-md font-label-md text-on-surface mb-1 block">Jenis Masalah / Kerusakan</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-claim-type="Furnitur Patah / Baret" class="claim-type-btn p-2.5 rounded-lg bg-primary-container text-on-primary text-label-sm font-label-sm text-center transition-colors">Furnitur Patah / Baret</button>
+            <button type="button" data-claim-type="Pengerjaan Belum Selesai" class="claim-type-btn p-2.5 rounded-lg bg-surface-container-low text-on-surface-variant text-label-sm font-label-sm text-center transition-colors">Pengerjaan Belum Selesai</button>
+            <button type="button" data-claim-type="Alat Rusak Kembali" class="claim-type-btn p-2.5 rounded-lg bg-surface-container-low text-on-surface-variant text-label-sm font-label-sm text-center transition-colors">Alat Rusak Kembali</button>
+            <button type="button" data-claim-type="Lainnya" class="claim-type-btn p-2.5 rounded-lg bg-surface-container-low text-on-surface-variant text-label-sm font-label-sm text-center transition-colors">Lainnya</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-label-md font-label-md text-on-surface mb-1 block">Unggah Bukti Foto / Video (Maks. 3 file)</label>
+          <label class="border-2 border-dashed border-outline-variant rounded-xl p-4 flex flex-col items-center justify-center text-center bg-surface-container-low/50 hover:bg-surface-container-low cursor-pointer">
+            <input id="claimFileInput" type="file" accept="image/*,video/*" multiple class="hidden" />
+            <span class="material-symbols-outlined text-[32px] text-primary mb-1">add_a_photo</span>
+            <span id="claimFileLabel" class="text-label-md font-label-md text-on-surface">Ambil Foto atau Pilih dari Galeri</span>
+            <span class="text-label-sm font-label-sm text-outline mt-0.5">Format JPG, PNG atau MP4 hingga 25MB</span>
+          </label>
+        </div>
+
+        <div>
+          <label class="text-label-md font-label-md text-on-surface mb-1 block">Catatan Tambahan untuk Admin</label>
+          <textarea id="claimNoteInput" rows="2" required placeholder="Ceritakan detail kendala agar admin langsung paham..." class="w-full bg-surface-container-low rounded-lg p-3 text-body-md font-body-md text-on-surface border border-outline-variant/40 focus:outline-none focus:border-primary placeholder:text-outline"></textarea>
+        </div>
+
+        <button type="submit" class="w-full h-12 mt-1 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary text-label-lg font-label-lg font-bold flex items-center justify-center gap-2 shadow-lg">
+          <span class="material-symbols-outlined text-[20px]">check_circle</span>
+          <span>Kirim Klaim Sekarang</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LIVE CHAT CS TUKANG-IN (CENTERED POP-UP) -->
+  <div id="liveChatModal" class="hidden fixed inset-0 z-[70] bg-on-surface/50 backdrop-blur-sm flex items-center justify-center p-4 cust-popup-backdrop-anim" role="dialog" aria-modal="true">
+    <div class="w-full max-w-[390px] bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/40 p-5 flex flex-col gap-3 cust-popup-card-anim max-h-[85dvh]">
+      <div class="flex items-center justify-between border-b border-outline-variant/30 pb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[19px]">support_agent</span>
+          </div>
+          <div>
+            <h3 class="text-headline-sm font-headline-sm text-on-surface leading-tight">Live Chat CS Tukang-In</h3>
+            <p class="text-label-sm text-secondary flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Admin Dispatcher Online</p>
+          </div>
+        </div>
+        <button type="button" id="closeLiveChatModal" class="w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div id="liveChatMessages" class="flex flex-col gap-2 max-h-64 overflow-y-auto py-1">
+        <div class="self-start max-w-[85%] bg-surface-container-low rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-body-sm text-on-surface">
+          Halo Kak! Saya Admin Dispatcher <strong>Tukang-In Malang</strong>. Ada kendala pesanan atau butuh bantuan tukang ke kos?
+        </div>
+      </div>
+
+      <form id="liveChatForm" class="flex items-center gap-2 pt-1">
+        <input id="liveChatInput" type="text" required placeholder="Ketik pesan ke Admin CS..." class="flex-1 h-11 px-3.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-body-sm focus:outline-none focus:border-primary" />
+        <button type="submit" class="w-11 h-11 rounded-xl bg-primary hover:bg-primary-container text-on-primary flex items-center justify-center shadow shrink-0 active:scale-95 transition-all">
+          <span class="material-symbols-outlined text-[20px]">send</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CENTERED SPRING POP-UP MODAL: PENJELASAN KEUNGGULAN TUKANG-IN -->
+  <div id="tagBenefitPopupModal" class="hidden fixed inset-0 z-[70] bg-on-surface/50 backdrop-blur-sm flex items-center justify-center p-4 cust-popup-backdrop-anim" role="dialog" aria-modal="true" aria-labelledby="benefitPopupTitle">
+    <div id="benefitPopupCard" class="w-full max-w-[375px] bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/40 overflow-hidden cust-popup-card-anim">
+      <div class="bg-gradient-to-br from-primary to-primary-container p-4 text-on-primary relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/15 blur-xl pointer-events-none"></div>
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
+              <span id="benefitPopupIcon" class="material-symbols-outlined text-[24px]">savings</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span id="benefitPopupBadge" class="text-[10px] font-bold uppercase tracking-wider bg-white/20 self-start px-2 py-0.5 rounded-full">Keunggulan Tukang-In</span>
+              <h2 id="benefitPopupTitle" class="font-headline-sm text-headline-sm font-extrabold leading-tight mt-0.5 truncate">Harga Mahasiswa</h2>
+            </div>
+          </div>
+          <button type="button" id="closeBenefitPopupBtn" aria-label="Tutup Pop-up" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-on-primary flex items-center justify-center transition-colors shrink-0">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+      </div>
+      <div class="p-4 flex flex-col gap-3">
+        <p id="benefitPopupDesc" class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed"></p>
+        <div id="benefitPopupPoints" class="flex flex-col gap-1.5 bg-surface-container-low rounded-xl p-3"></div>
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <button type="button" id="dismissBenefitPopupBtn" class="h-10 rounded-xl bg-surface-container text-on-surface font-label-md font-bold hover:bg-surface-container-high active:scale-95 transition-all">
+            Tutup
+          </button>
+          <a id="benefitPopupCta" href="./layanan.html" class="h-10 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md font-bold shadow flex items-center justify-center gap-1 active:scale-95 transition-all">
+            <span>Lihat Layanan</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTERED SPRING POP-UP: NOTIFIKASI PESANAN SUDAH DIAMBIL TUKANG (NAMA, TELP & LIVE MAPS) -->
+  <div id="custAssignedNotifModal" class="hidden fixed inset-0 z-[75] bg-on-surface/55 backdrop-blur-sm flex items-center justify-center p-4 cust-popup-backdrop-anim" role="dialog" aria-modal="true" aria-labelledby="assignedNotifTitle">
+    <div id="custAssignedNotifCard" class="w-full max-w-[390px] bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/40 overflow-hidden cust-popup-card-anim max-h-[90dvh] overflow-y-auto">
+      <div class="bg-gradient-to-br from-secondary to-primary p-4 text-on-primary relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/15 blur-xl pointer-events-none"></div>
+        <div class="relative z-10 flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px] animate-bounce">notifications_active</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span id="assignedNotifOrderBadge" class="text-[10px] font-bold uppercase tracking-wider bg-white/20 self-start px-2 py-0.5 rounded-full">Pesanan #TI-0000</span>
+              <h2 id="assignedNotifTitle" class="font-headline-sm text-headline-sm font-extrabold leading-tight mt-0.5">Tukang Sudah Ditugaskan!</h2>
+            </div>
+          </div>
+          <button type="button" id="closeAssignedNotifBtn" aria-label="Tutup Notifikasi" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 flex flex-col gap-3">
+        <!-- Info Tukang (Nama, Nomor Telepon, Kendaraan) -->
+        <div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between gap-2.5 border border-outline-variant/40">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="assignedNotifInitials" class="w-12 h-12 rounded-full bg-primary-fixed text-primary font-headline-sm font-bold flex items-center justify-center shrink-0">PJ</div>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-1">
+                <span id="assignedNotifTukangName" class="font-label-lg text-on-surface font-bold truncate">Pak Joko Santoso</span>
+                <span class="material-symbols-outlined text-secondary text-[16px] shrink-0">verified</span>
+              </div>
+              <span id="assignedNotifPhone" class="font-label-sm text-primary font-bold flex items-center gap-1 mt-0.5">
+                <span class="material-symbols-outlined text-[14px]">call</span>
+                <span>082144556677</span>
+              </span>
+              <span id="assignedNotifVehicle" class="text-[11px] text-on-surface-variant truncate">Honda Supra X • N 4521 AB</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5 shrink-0">
+            <a id="assignedNotifCallLink" href="tel:082144556677" aria-label="Telepon Tukang" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm active:scale-95 transition-transform">
+              <span class="material-symbols-outlined text-[18px]">call</span>
+            </a>
+            <button type="button" id="assignedNotifWaBtn" aria-label="Chat WA Tukang" class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shadow-sm active:scale-95 transition-transform">
+              <span class="material-symbols-outlined text-[18px]">chat</span>
+            </button>
+          </div>
+        </div>
+
+        <p id="assignedNotifServiceLine" class="text-body-sm text-on-surface-variant bg-surface-container-low/60 rounded-lg px-3 py-2">
+          Layanan: <strong class="text-on-surface">Rakit Meja &amp; Lemari</strong>
+        </p>
+
+        <!-- Mini Live OpenStreetMap Preview -->
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-label-sm text-on-surface font-bold flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+              Posisi Tukang Saat Ini (OpenStreetMap)
+            </span>
+            <span id="assignedNotifEtaChip" class="font-label-sm text-[10px] text-secondary font-bold">OTW • ~6 mnt</span>
+          </div>
+          <div class="relative w-full h-44 rounded-xl overflow-hidden border border-outline-variant/50 bg-surface-container shadow-inner">
+            <div id="custNotifOsmMap" class="w-full h-full"></div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-3 gap-2 pt-0.5">
+          <button type="button" id="dismissAssignedNotifBtn" class="h-11 rounded-xl bg-surface-container text-on-surface font-label-md font-bold hover:bg-surface-container-high active:scale-95 transition-all">
+            Tutup
+          </button>
+          <button type="button" id="openTrackFromNotifBtn" class="col-span-2 h-11 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md font-bold shadow flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-[19px]">near_me</span>
+            <span>Pantau Live Tracking</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTERED SPRING POP-UP: NOTIFIKASI PEKERJAAN SELESAI + DOKUMENTASI FOTO TUKANG -->
+  <div id="custCompletedNotifModal" class="hidden fixed inset-0 z-[76] bg-on-surface/55 backdrop-blur-sm flex items-center justify-center p-4 cust-popup-backdrop-anim" role="dialog" aria-modal="true" aria-labelledby="completedNotifTitle">
+    <div id="custCompletedNotifCard" class="w-full max-w-[390px] bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/40 overflow-hidden cust-popup-card-anim max-h-[90dvh] overflow-y-auto">
+      <div class="bg-gradient-to-br from-secondary to-primary p-4 text-on-primary relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/15 blur-xl pointer-events-none"></div>
+        <div class="relative z-10 flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined icon-filled text-[26px]">task_alt</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span id="completedNotifOrderBadge" class="text-[10px] font-bold uppercase tracking-wider bg-white/20 self-start px-2 py-0.5 rounded-full">Pesanan #TI-0000</span>
+              <h2 id="completedNotifTitle" class="font-headline-sm text-headline-sm font-extrabold leading-tight mt-0.5">Pekerjaan Selesai!</h2>
+            </div>
+          </div>
+          <button type="button" id="closeCompletedNotifBtn" aria-label="Tutup Pop-up Selesai" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 flex flex-col gap-3">
+        <div class="bg-surface-container-low rounded-xl p-3 border border-outline-variant/40 flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-2">
+            <span id="completedNotifService" class="font-label-lg text-on-surface font-bold leading-snug">Layanan Tukang-In</span>
+            <span id="completedNotifPrice" class="font-label-lg text-secondary font-extrabold shrink-0">Rp35.000</span>
+          </div>
+          <p id="completedNotifMeta" class="text-body-sm text-on-surface-variant">Dikerjakan oleh Pak Joko • QRIS Lunas</p>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label-sm text-secondary font-bold flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">verified</span>
+            Dokumentasi Hasil Kerja dari Tukang (Ketuk untuk perbesar)
+          </span>
+          <div id="completedNotifPhotosGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-0.5">
+          <button type="button" id="dismissCompletedNotifBtn" class="h-11 rounded-xl bg-surface-container text-on-surface font-label-md font-bold hover:bg-surface-container-high active:scale-95 transition-all">
+            Tutup
+          </button>
+          <button type="button" id="openHistoryFromCompletedBtn" class="col-span-2 h-11 rounded-xl bg-secondary hover:bg-secondary/90 text-on-secondary font-label-md font-bold shadow flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-[19px]">history</span>
+            <span>Lihat Riwayat &amp; Nilai</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX PREVIEW FOTO DOKUMENTASI HASIL KERJA -->
+  <div id="custPhotoPreviewModal" class="hidden fixed inset-0 z-[85] bg-on-surface/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-[400px] bg-surface-container-lowest rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-4 py-3 flex items-center justify-between border-b border-outline-variant/40">
+        <span id="custPhotoPreviewTitle" class="font-label-lg text-on-surface font-bold">Dokumentasi Hasil Kerja</span>
+        <button type="button" id="closePhotoPreviewBtn" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <div class="bg-on-surface/95 p-2 flex items-center justify-center max-h-[70dvh] overflow-hidden">
+        <img id="custPhotoPreviewImg" src="" alt="Preview Dokumentasi" class="max-w-full max-h-[66dvh] object-contain rounded-lg" />
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/auth.js?v=22"></script>
+  <script src="../assets/js/admin-data.js?v=22"></script>
+  <script src="../assets/js/osm-map.js?v=22"></script>
+  <script src="../assets/js/customer-services.js?v=22"></script>
+  <script src="../assets/js/customer-app.js?v=22"></script>
+</body>
+</html>
