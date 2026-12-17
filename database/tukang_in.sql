@@ -167,6 +167,14 @@ CREATE TABLE `orders` (
   `guide_photo_url` VARCHAR(255) DEFAULT NULL,
   `before_photo_url` VARCHAR(255) DEFAULT NULL,
   `after_photo_url` VARCHAR(255) DEFAULT NULL,
+  `proof_uploaded_at` TIMESTAMP NULL DEFAULT NULL,
+  `tukang_live_lat` DECIMAL(10,7) DEFAULT NULL,
+  `tukang_live_lng` DECIMAL(10,7) DEFAULT NULL,
+  `tukang_dist_km` DECIMAL(6,2) DEFAULT NULL,
+  `tukang_eta_min` SMALLINT UNSIGNED DEFAULT NULL,
+  `tukang_arrived` TINYINT(1) NOT NULL DEFAULT 0,
+  `tukang_nav_status` VARCHAR(180) DEFAULT NULL,
+  `tukang_last_gps_at` TIMESTAMP NULL DEFAULT NULL,
   `dropoff_mode` ENUM('temu_langsung', 'titip_aman', 'jemput_simpan') NOT NULL DEFAULT 'temu_langsung',
   `moving_fee` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
   `dropoff_fee` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
@@ -301,15 +309,19 @@ CREATE TABLE `warranty_claims` (
 CREATE TABLE `notifications` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED DEFAULT NULL,
+  `order_id` BIGINT UNSIGNED DEFAULT NULL,
   `target_role` ENUM('admin', 'tukang', 'customer') NOT NULL,
   `title` VARCHAR(180) NOT NULL,
   `body` TEXT NOT NULL,
-  `type` ENUM('urgent', 'info', 'success') NOT NULL DEFAULT 'info',
+  `type` ENUM('urgent', 'info', 'success', 'assigned', 'completed') NOT NULL DEFAULT 'info',
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+  `popup_shown` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_notif_role_read` (`target_role`, `is_read`),
-  CONSTRAINT `fk_notif_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+  KEY `idx_notif_order` (`order_id`),
+  CONSTRAINT `fk_notif_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_notif_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
